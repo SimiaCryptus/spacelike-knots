@@ -2,7 +2,7 @@
 
 ## 1. Overview & Problem Statement
 
-The **Spacelike Knots** experiment (*Knot Topology Lab*, `physics/spacelike-knots/`) investigates discrete closed curves (polygonal knots) embedded in $\mathbb{R}^3$ through two coupled mathematical lenses:
+The **Spacelike Knots** experiment (_Knot Topology Lab_, `physics/spacelike-knots/`) investigates discrete closed curves (polygonal knots) embedded in $\mathbb{R}^3$ through two coupled mathematical lenses:
 
 1. **Variational Knot Relaxation with Alternating Arc-Length Redistribution:** A closed polygonal loop of $N$ vertices $P = (p_0, \dots, p_{N-1}) \in \mathbb{R}^{N \times 3}$ is relaxed by gradient-based optimization (Adam, L-BFGS, or Quadratic Quasi-Newton / QQN) of a composite energy combining spring-like target edge lengths, soft-cutoff inverse-square non-adjacent repulsion, and an optional differentiable Shannon entropy term over the pairwise distance distribution. After each physics step, vertices are re-parameterized along the frozen closed Catmull-Rom spline via a one-step gradient update minimizing arc-length gap variance.
 1. **Minkowski Causal Structure & $\mathrm{SO}(3)$ Orientation Optimization:** Selecting one coordinate axis ($X$, $Y$, or $Z$) as a time coordinate $t$ with speed-of-light scale factor $c > 0$ endows $\mathbb{R}^3$ with the $(2+1)$-dimensional flat Minkowski metric $ds^2 = \Delta r^2 - c^2 \Delta t^2$. The $N \times N$ pairwise distance matrix becomes a causal diagram partitioning vertex pairs into **timelike** ($\Delta r < c|\Delta t|$, split into future $\Delta t > 0$ and past $\Delta t < 0$), **spacelike** ($\Delta r > c|\Delta t|$), and **null/lightlike** ($\Delta r \approx c|\Delta t|$) regimes. An auxiliary $\mathrm{SO}(3)$ rotation optimizer searches over Euler angles $(r_x, r_y, r_z)$ to maximize timelike, spacelike, or lightlike separation across all non-diagonal pairs.
@@ -25,29 +25,29 @@ flowchart LR
 
 ## 2. Notation & Parameter Reference
 
-| Symbol | Code Identifier & Source | Domain / Units | Default (UI Bounds) | Mathematical / Physical Interpretation |
-| :--- | :--- | :--- | :--- | :--- |
-| $N$ | `state.params.n` (`main.js:30`, `#param-n`) | $\mathbb{Z}_{\ge 4}$ | `64` (`[16, 256]`, step `1`) | Number of discrete vertices along the closed polygonal knot |
-| $M$ | `state.params.controlPoints` (`main.js:31`, `#param-ctrl`) | $\mathbb{Z}_{\ge 4}$ | `14` (`[4, 32]`, step `1`) | Number of random Catmull-Rom control points (`knotType === 'random'`) |
-| $P \in \mathbb{R}^{N \times 3}$ | `state.points` (`main.js:17`, `535`) | `tf.Variable` (`float32`) | — | Matrix of vertex coordinates; row $i$ is $p_i = (x_i, y_i, z_i) \in \mathbb{R}^3$ |
-| $d_0$ | `state.params.targetEdgeLength` (`main.js:32`, `#param-edge`) | $\mathbb{R}_{>0}$ | `0.15` (`[0.05, 0.5]`, step `0.01`) | Target Euclidean length of each adjacent edge $\|p_i - p_{(i+1)\bmod N}\|_2$ |
-| $k$ | `state.params.edgeStiffness` (`main.js:33`, `#param-stiff`) | $\mathbb{R}_{>0}$ | `10.0` (`[0.1, 50]`, step `0.1`) | Spring stiffness weight on mean squared edge-length deviation |
-| $r$ | `state.params.repulsionStrength` (`main.js:34`, `#param-repel`) | $\mathbb{R}_{\ge 0}$ | `0.5` (`[0, 5]`, step `0.05`) | Strength multiplier on non-adjacent inverse-square repulsion |
-| $r_c$ | `state.params.repulsionCutoff` (`main.js:35`, `#param-cutoff`) | $\mathbb{R}_{>0}$ | `0.5` (`[0.1, 2.0]`, step `0.05`) | Soft cutoff radius for repulsion sigmoid mask |
-| $\epsilon_{\text{rep}}$ | Hardcoded `0.001` (`main.js:660`) | $\mathbb{R}_{>0}$ | `0.001` (not in UI) | Softening denominator constant in $1/(d_{ij}^2 + \epsilon_{\text{rep}})$ |
-| $\beta_c$ | Hardcoded `10` (`main.js:657`) | $\mathbb{R}_{>0}$ | `10` (not in UI) | Steepness of sigmoid cutoff $\sigma(\beta_c (r_c^2 - d_{ij}^2))$ |
-| $w_H$ | `state.params.entropyWeight` (`main.js:39`, `#param-entropy`) | $\mathbb{R}$ (only $>0$ active) | `0.0` (`[-10.0, 10.0]`, step `0.01`) | Weight on negative Shannon entropy $-w_H H(D)$; see Section 6 for sign bug |
-| $\tau$ | `state.params.entropyTau` (`main.js:40`, `#param-entropy-tau`) | $\mathbb{R}_{>0}$ | `0.1` (`[0.02, 0.5]`, step `0.01`) | Gaussian RBF kernel bandwidth for soft distance histogram |
-| $K_b, d_{\max}$ | `numBins = 32`, `maxRange = 2.0` (`main.js:703-704`) | $\mathbb{Z}_{>0}, \mathbb{R}_{>0}$ | `32`, `2.0` (not in UI) | Number of histogram bins and upper bin center on $[0, d_{\max}]$ |
-| $\eta$ | `state.params.lr` (`main.js:36`, `#param-lr`) | $\mathbb{R}_{>0}$ | `0.01` (`[0.001, 0.1]`, step `0.001`) | Learning rate / step scale for main optimizer (Adam, L-BFGS, or QQN) |
-| $\eta_{\text{red}}$ | `state.params.redistributeLr` (`main.js:37`) | $\mathbb{R}_{\ge 0}$ | `0.05` (no UI control) | Learning rate for alternating arc-length redistribution step |
-| $f_{\text{red}}$ | `state.params.redistributeEvery` (`main.js:38`) | $\mathbb{Z}_{\ge 1}$ | `1` (no UI control) | Frequency (in main steps) of arc-length redistribution |
-| $c$ | `state.params.c` (`main.js:41`, `#param-c`) | $\mathbb{R}_{>0}$ | `1.0` (`[0.1, 5.0]`, step `0.1`) | Time-to-space ratio (effective speed of light) in Minkowski metric |
-| $\text{mode}$ | `state.params.metricMode` (`main.js:43`, `#metric-select`) | Enum | `'euclidean'` | `'euclidean'`, `'minkowski'` ($Z$=time), `'minkowski-x'`, `'minkowski-y'` |
-| $\text{knotType}$ | `state.params.knotType` (`main.js:42`, `#knot-select`) | Enum | `'random'` | `'random'`, `'trefoil'`, `'figure8'`, `'cinquefoil'`, `'unknot'` |
-| $\text{opt}$ | `state.params.optimizerType` (`main.js:44`, `#opt-optimizer`) | Enum | `'adam'` | `'adam'`, `'qqn'`, `'lbfgs'` |
-| $m$ | `this.m` (`js/optimizer-lbfgs.js:8`, `js/optimizer-qqn.js:9`) | $\mathbb{Z}_{\ge 1}$ | `10` (not in UI) | L-BFGS / QQN limited-memory curvature history length |
-| $\eta_{\text{rot}}$ | Hardcoded `0.05` (`main.js:232`) | $\mathbb{R}_{>0}$ | `0.05` (not in UI) | Adam learning rate for 100-step $\mathrm{SO}(3)$ rotation optimization |
+| Symbol                          | Code Identifier & Source                                        | Domain / Units                     | Default (UI Bounds)                   | Mathematical / Physical Interpretation                                            |
+| :------------------------------ | :-------------------------------------------------------------- | :--------------------------------- | :------------------------------------ | :-------------------------------------------------------------------------------- |
+| $N$                             | `state.params.n` (`main.js:30`, `#param-n`)                     | $\mathbb{Z}_{\ge 4}$               | `64` (`[16, 256]`, step `1`)          | Number of discrete vertices along the closed polygonal knot                       |
+| $M$                             | `state.params.controlPoints` (`main.js:31`, `#param-ctrl`)      | $\mathbb{Z}_{\ge 4}$               | `14` (`[4, 32]`, step `1`)            | Number of random Catmull-Rom control points (`knotType === 'random'`)             |
+| $P \in \mathbb{R}^{N \times 3}$ | `state.points` (`main.js:17`, `535`)                            | `tf.Variable` (`float32`)          | —                                     | Matrix of vertex coordinates; row $i$ is $p_i = (x_i, y_i, z_i) \in \mathbb{R}^3$ |
+| $d_0$                           | `state.params.targetEdgeLength` (`main.js:32`, `#param-edge`)   | $\mathbb{R}_{>0}$                  | `0.15` (`[0.05, 0.5]`, step `0.01`)   | Target Euclidean length of each adjacent edge $\|p_i - p_{(i+1)\bmod N}\|_2$      |
+| $k$                             | `state.params.edgeStiffness` (`main.js:33`, `#param-stiff`)     | $\mathbb{R}_{>0}$                  | `10.0` (`[0.1, 50]`, step `0.1`)      | Spring stiffness weight on mean squared edge-length deviation                     |
+| $r$                             | `state.params.repulsionStrength` (`main.js:34`, `#param-repel`) | $\mathbb{R}_{\ge 0}$               | `0.5` (`[0, 5]`, step `0.05`)         | Strength multiplier on non-adjacent inverse-square repulsion                      |
+| $r_c$                           | `state.params.repulsionCutoff` (`main.js:35`, `#param-cutoff`)  | $\mathbb{R}_{>0}$                  | `0.5` (`[0.1, 2.0]`, step `0.05`)     | Soft cutoff radius for repulsion sigmoid mask                                     |
+| $\epsilon_{\text{rep}}$         | Hardcoded `0.001` (`main.js:660`)                               | $\mathbb{R}_{>0}$                  | `0.001` (not in UI)                   | Softening denominator constant in $1/(d_{ij}^2 + \epsilon_{\text{rep}})$          |
+| $\beta_c$                       | Hardcoded `10` (`main.js:657`)                                  | $\mathbb{R}_{>0}$                  | `10` (not in UI)                      | Steepness of sigmoid cutoff $\sigma(\beta_c (r_c^2 - d_{ij}^2))$                  |
+| $w_H$                           | `state.params.entropyWeight` (`main.js:39`, `#param-entropy`)   | $\mathbb{R}$ (only $>0$ active)    | `0.0` (`[-10.0, 10.0]`, step `0.01`)  | Weight on negative Shannon entropy $-w_H H(D)$; see Section 6 for sign bug        |
+| $\tau$                          | `state.params.entropyTau` (`main.js:40`, `#param-entropy-tau`)  | $\mathbb{R}_{>0}$                  | `0.1` (`[0.02, 0.5]`, step `0.01`)    | Gaussian RBF kernel bandwidth for soft distance histogram                         |
+| $K_b, d_{\max}$                 | `numBins = 32`, `maxRange = 2.0` (`main.js:703-704`)            | $\mathbb{Z}_{>0}, \mathbb{R}_{>0}$ | `32`, `2.0` (not in UI)               | Number of histogram bins and upper bin center on $[0, d_{\max}]$                  |
+| $\eta$                          | `state.params.lr` (`main.js:36`, `#param-lr`)                   | $\mathbb{R}_{>0}$                  | `0.01` (`[0.001, 0.1]`, step `0.001`) | Learning rate / step scale for main optimizer (Adam, L-BFGS, or QQN)              |
+| $\eta_{\text{red}}$             | `state.params.redistributeLr` (`main.js:37`)                    | $\mathbb{R}_{\ge 0}$               | `0.05` (no UI control)                | Learning rate for alternating arc-length redistribution step                      |
+| $f_{\text{red}}$                | `state.params.redistributeEvery` (`main.js:38`)                 | $\mathbb{Z}_{\ge 1}$               | `1` (no UI control)                   | Frequency (in main steps) of arc-length redistribution                            |
+| $c$                             | `state.params.c` (`main.js:41`, `#param-c`)                     | $\mathbb{R}_{>0}$                  | `1.0` (`[0.1, 5.0]`, step `0.1`)      | Time-to-space ratio (effective speed of light) in Minkowski metric                |
+| $\text{mode}$                   | `state.params.metricMode` (`main.js:43`, `#metric-select`)      | Enum                               | `'euclidean'`                         | `'euclidean'`, `'minkowski'` ($Z$=time), `'minkowski-x'`, `'minkowski-y'`         |
+| $\text{knotType}$               | `state.params.knotType` (`main.js:42`, `#knot-select`)          | Enum                               | `'random'`                            | `'random'`, `'trefoil'`, `'figure8'`, `'cinquefoil'`, `'unknot'`                  |
+| $\text{opt}$                    | `state.params.optimizerType` (`main.js:44`, `#opt-optimizer`)   | Enum                               | `'adam'`                              | `'adam'`, `'qqn'`, `'lbfgs'`                                                      |
+| $m$                             | `this.m` (`js/optimizer-lbfgs.js:8`, `js/optimizer-qqn.js:9`)   | $\mathbb{Z}_{\ge 1}$               | `10` (not in UI)                      | L-BFGS / QQN limited-memory curvature history length                              |
+| $\eta_{\text{rot}}$             | Hardcoded `0.05` (`main.js:232`)                                | $\mathbb{R}_{>0}$                  | `0.05` (not in UI)                    | Adam learning rate for 100-step $\mathrm{SO}(3)$ rotation optimization            |
 
 ---
 
@@ -201,16 +201,16 @@ Triggered manually via `#btn-distribute`: draws $N$ i.i.d. $U(0, 1)$ samples via
 
 Let $N$ be the number of vertices, $K_b = 32$ the entropy histogram bin count, and $m = 10$ the L-BFGS/QQN history size.
 
-| Operation | Time Complexity | Space Complexity | Notes |
-| :--- | :--- | :--- | :--- |
-| `computeEdgeLoss` | $O(N)$ | $O(N)$ | Circular slice + norm |
-| `computeRepulsionLoss` | $O(N^2)$ | $O(N^2)$ | Full $N \times N$ Gram matrix + adjacency/sigmoid masks |
-| `computeEntropyLoss` | $O(N^2 K_b)$ | $O(N^2 K_b)$ | Flattened $[N^2, 32]$ Gaussian kernel tensor (dominant when $w_H > 0$ or for reporting) |
-| `OptimizerAdam` / `OptimizerLbfgs` update | $O(m N)$ | $O(m N)$ | $d = 3N$, $m = 10$; 1 loss/grad eval per step |
-| `OptimizerQQN` update | $O(12 \cdot \text{lossEval})$ | $O(N^2 K_b)$ | 1 grad eval + 12 scalar loss evals (2 initial + 10 golden-section steps) |
-| `redistributeAlongFrozenSpline` | $O(N^2)$ | $O(N)$ | $R = 8N$ table build is $O(N)$; brute-force nearest-sample projection is $N \times 8N = O(N^2)$ |
-| `updateDistanceMatrix` + `drawDistanceMatrix` | $O(N^2)$ | $O(N^2)$ | Per-cell `fillRect` on 2D Canvas |
-| `optimizeRotation` (100 steps) | $O(100 N^2)$ | $O(N^2)$ | Synchronous Adam loop yielding every 10 steps via `tf.nextFrame()` |
+| Operation                                     | Time Complexity               | Space Complexity | Notes                                                                                           |
+| :-------------------------------------------- | :---------------------------- | :--------------- | :---------------------------------------------------------------------------------------------- |
+| `computeEdgeLoss`                             | $O(N)$                        | $O(N)$           | Circular slice + norm                                                                           |
+| `computeRepulsionLoss`                        | $O(N^2)$                      | $O(N^2)$         | Full $N \times N$ Gram matrix + adjacency/sigmoid masks                                         |
+| `computeEntropyLoss`                          | $O(N^2 K_b)$                  | $O(N^2 K_b)$     | Flattened $[N^2, 32]$ Gaussian kernel tensor (dominant when $w_H > 0$ or for reporting)         |
+| `OptimizerAdam` / `OptimizerLbfgs` update     | $O(m N)$                      | $O(m N)$         | $d = 3N$, $m = 10$; 1 loss/grad eval per step                                                   |
+| `OptimizerQQN` update                         | $O(12 \cdot \text{lossEval})$ | $O(N^2 K_b)$     | 1 grad eval + 12 scalar loss evals (2 initial + 10 golden-section steps)                        |
+| `redistributeAlongFrozenSpline`               | $O(N^2)$                      | $O(N)$           | $R = 8N$ table build is $O(N)$; brute-force nearest-sample projection is $N \times 8N = O(N^2)$ |
+| `updateDistanceMatrix` + `drawDistanceMatrix` | $O(N^2)$                      | $O(N^2)$         | Per-cell `fillRect` on 2D Canvas                                                                |
+| `optimizeRotation` (100 steps)                | $O(100 N^2)$                  | $O(N^2)$         | Synchronous Adam loop yielding every 10 steps via `tf.nextFrame()`                              |
 
 **Per-frame cost (`animate`):** $3 \times O(N^2 K_b)$ during training (or $36 \times O(N^2 K_b)$ with QQN). At $N = 256$, $N^2 K_b \approx 2.1 \times 10^6$ float32 elements per entropy evaluation ($\sim 8.4\text{ MB}$), which can stress WebGL texture memory in browser TF.js.
 
@@ -219,7 +219,7 @@ Let $N$ be the number of vertices, $K_b = 32$ the entropy histogram bin count, a
 - **Gram Matrix Cancellation:** Pairwise squared distances are computed via $\|p_i\|_2^2 + \|p_j\|_2^2 - 2 p_i \cdot p_j$ in `float32`. For nearby or identical vertices, catastrophic cancellation can produce slightly negative values; `computeDistanceMatrix` and `computeEntropyLoss` clamp with `max(distSq, 1e-10)`, and `computeMinkowskiComponents` clamps with `max(drSq, 0)`. However, `computeRepulsionLoss` (`main.js:660`) does **not** clamp `distSq` before adding `0.001` (safe in practice unless negative error exceeds $10^{-3}$).
 - **Non-Singular Repulsion & Strand Pass-Through:** Because the repulsion potential is bounded above by $r / (N^2 \cdot 0.001)$ as $d_{ij} \to 0$, there is **no topological barrier** preventing self-intersection. Large learning rates $\eta$, weak repulsion $r$, or high stiffness $k$ can cause strands to pass through one another and change knot type (e.g., trefoil unknotting to an unknot).
 - **L-BFGS Without Line Search:** `OptimizerLbfgs` (`js/optimizer-lbfgs.js:87`) applies a fixed step `direction.mul(this.learningRate)` with no Wolfe or backtracking line search. On non-convex objectives with steep repulsion gradients, this can overshoot or oscillate; `OptimizerQQN` mitigates this via its 10-step golden-section search on $[0, 1]$.
-- **Arc-Length Redistribution Coupling:** Because `state.points.assign(newPoints)` modifies `state.points` *outside* the main optimizer after every step, Adam's first/second moment estimates ($m_t, v_t$) and L-BFGS/QQN's secant history ($s_k, y_k$) observe an effective composite map rather than pure gradient steps on $L(P)$. This can occasionally cause $y_k^T s_k \le 10^{-8}$ (curvature update skipped) or degrade quasi-Newton conditioning.
+- **Arc-Length Redistribution Coupling:** Because `state.points.assign(newPoints)` modifies `state.points` _outside_ the main optimizer after every step, Adam's first/second moment estimates ($m_t, v_t$) and L-BFGS/QQN's secant history ($s_k, y_k$) observe an effective composite map rather than pure gradient steps on $L(P)$. This can occasionally cause $y_k^T s_k \le 10^{-8}$ (curvature update skipped) or degrade quasi-Newton conditioning.
 
 ### 5.3 Precision & Determinism
 

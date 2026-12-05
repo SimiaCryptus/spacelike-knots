@@ -6,27 +6,27 @@
 
 Inspecting `index.html`, `main.js`, and `js/*.js` reveals that **none** of the simulation physics, optimization, spline resampling, or Minkowski metric math depends on browser-only GPU shaders or DOM layout. All browser couplings are strictly in UI wiring, 2D canvas rendering, WebXR, and CDN script loading:
 
-| Dependency | Locations | Role | Headless Impact |
-| :--- | :--- | :--- | :--- |
-| Global `tf` (TF.js 4.15.0 CDN) | `index.html:21`, `main.js`, `js/optimizer-*.js` | Tensors, autograd, Adam, `tf.variableGrads`, `tf.nextFrame()` | Replaceable via ES module injection of `@tensorflow/tfjs` (CPU/WASM) or `@tensorflow/tfjs-node` |
-| `document.getElementById` & `els.*` | `main.js:64-128`, `1542-1878` | Top-level DOM queries and UI event listeners | Throws immediately in Node.js if `main.js` is imported; must separate core engine from DOM shell |
-| 2D Canvas (`knotCtx`, `matrixCtx`) | `main.js:127-128`, `1069-1540` | 3D projection, tube shading, Euclidean/Minkowski heatmap | Purely visual; not read back by simulation |
-| `requestAnimationFrame` & `tf.nextFrame` | `main.js:312`, `1566` | Drives 3 `trainStep()` calls/frame and rotation yield | Replace with explicit synchronous `for` loop over `--steps` |
-| `navigator.xr` / WebGL2 | `js/webxr.js`, `main.js:172-216` | Optional immersive VR viewer | Skip entirely in headless mode |
-| `navigator.clipboard`, `Blob`, `URL`, `alert` | `main.js:1264-1270`, `1753-1802` | Copy/paste JSON points and STL download | Replace with `node:fs` read/write in CLI |
-| Unseeded `Math.random()` | `main.js:374-376`, `483` | Random spline control points and manual redistribution | Must inject seeded PRNG for reproducible sweeps |
+| Dependency                                    | Locations                                       | Role                                                          | Headless Impact                                                                                  |
+| :-------------------------------------------- | :---------------------------------------------- | :------------------------------------------------------------ | :----------------------------------------------------------------------------------------------- |
+| Global `tf` (TF.js 4.15.0 CDN)                | `index.html:21`, `main.js`, `js/optimizer-*.js` | Tensors, autograd, Adam, `tf.variableGrads`, `tf.nextFrame()` | Replaceable via ES module injection of `@tensorflow/tfjs` (CPU/WASM) or `@tensorflow/tfjs-node`  |
+| `document.getElementById` & `els.*`           | `main.js:64-128`, `1542-1878`                   | Top-level DOM queries and UI event listeners                  | Throws immediately in Node.js if `main.js` is imported; must separate core engine from DOM shell |
+| 2D Canvas (`knotCtx`, `matrixCtx`)            | `main.js:127-128`, `1069-1540`                  | 3D projection, tube shading, Euclidean/Minkowski heatmap      | Purely visual; not read back by simulation                                                       |
+| `requestAnimationFrame` & `tf.nextFrame`      | `main.js:312`, `1566`                           | Drives 3 `trainStep()` calls/frame and rotation yield         | Replace with explicit synchronous `for` loop over `--steps`                                      |
+| `navigator.xr` / WebGL2                       | `js/webxr.js`, `main.js:172-216`                | Optional immersive VR viewer                                  | Skip entirely in headless mode                                                                   |
+| `navigator.clipboard`, `Blob`, `URL`, `alert` | `main.js:1264-1270`, `1753-1802`                | Copy/paste JSON points and STL download                       | Replace with `node:fs` read/write in CLI                                                         |
+| Unseeded `Math.random()`                      | `main.js:374-376`, `483`                        | Random spline control points and manual redistribution        | Must inject seeded PRNG for reproducible sweeps                                                  |
 
 ### 1.2 Recommended Strategy: Hybrid (Node.js Core Engine + Playwright Verifier/Renderer)
 
 - **Primary Compute Engine (Pure Node.js + `@tensorflow/tfjs`):** Extract all knot generators, energy functionals, optimizers, arc-length redistribution, Minkowski causal analysis, and $\mathrm{SO}(3)$ rotation search into pure ES modules under `js/core/`. Run single trajectories and multi-seed parameter sweeps directly in Node.js (parallelized via `node:worker_threads`), using the deterministic `cpu` backend for bit-reproducible studies or `@tensorflow/tfjs-node` for high-throughput sweeps.
 - **Visual Capture & Parity Harness (Playwright):** Use Playwright headless Chromium against a local HTTP server (`index.html`) strictly for: (1) `verify` parity tests ensuring the extracted Node.js engine matches the live browser app, and (2) `render` commands capturing publication-grade screenshots/videos of the 3D knot and Minkowski causal diagram canvases.
 
-| Criterion | Pure Node.js | Playwright Only | **Hybrid (Recommended)** |
-| :--- | :--- | :--- | :--- |
-| **Sweep Throughput** | High (~100–500 steps/sec/core; multi-worker) | Low (browser startup + 60 FPS rAF overhead) | **High** (Node.js sweeps) |
-| **Refactoring Effort** | Moderate (extract `js/core/` from `main.js`) | Minimal (wrap `index.html`) | **Moderate** (clean, reusable core) |
-| **Determinism** | Exact on TF.js CPU backend + seeded PRNG | WebGL reduction non-determinism across GPUs | **Exact** for data; visual parity checked |
-| **Publication Visuals** | Requires `node-canvas` reimplementation | Native pixel-exact browser rendering | **Native** via Playwright `render` |
+| Criterion               | Pure Node.js                                 | Playwright Only                             | **Hybrid (Recommended)**                  |
+| :---------------------- | :------------------------------------------- | :------------------------------------------ | :---------------------------------------- |
+| **Sweep Throughput**    | High (~100–500 steps/sec/core; multi-worker) | Low (browser startup + 60 FPS rAF overhead) | **High** (Node.js sweeps)                 |
+| **Refactoring Effort**  | Moderate (extract `js/core/` from `main.js`) | Minimal (wrap `index.html`)                 | **Moderate** (clean, reusable core)       |
+| **Determinism**         | Exact on TF.js CPU backend + seeded PRNG     | WebGL reduction non-determinism across GPUs | **Exact** for data; visual parity checked |
+| **Publication Visuals** | Requires `node-canvas` reimplementation      | Native pixel-exact browser rendering        | **Native** via Playwright `render`        |
 
 ---
 
@@ -66,44 +66,44 @@ Extract pure math out of `main.js` into `physics/spacelike-knots/js/core/` while
 
 Base command: `node physics/spacelike-knots/tools/cli.mjs <subcommand> [options]` (or `npm run sk:cli -- <subcommand> [options]`).
 
-| Subcommand | Purpose | Runtime |
-| :--- | :--- | :--- |
-| `run` | Execute a single relaxation trajectory (and optional post-relaxation rotation optimization), emitting time-series metrics, summary JSON, and final geometry. | Node.js |
-| `sweep` | Execute a Cartesian grid or Latin-hypercube batch over parameters and seeds using a JSON config file and `--concurrency` worker threads. | Node.js |
-| `optimize-rotation` | Load a knot JSON (or preset) and sweep/optimize $\mathrm{SO}(3)$ rotations across `timelike`, `spacelike`, `lightlike` and multiple $c$ values. | Node.js |
-| `render` | Launch headless Playwright against `index.html`, inject a saved knot JSON + params via `window.__SPACELIKE_KNOTS__`, and capture PNG snapshots of `#knot-canvas` and `#matrix-canvas`. | Playwright |
-| `verify` | Run determinism checks, invariant assertions, and Node.js-vs-Playwright numerical parity checks. | Hybrid |
+| Subcommand          | Purpose                                                                                                                                                                                | Runtime    |
+| :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------- |
+| `run`               | Execute a single relaxation trajectory (and optional post-relaxation rotation optimization), emitting time-series metrics, summary JSON, and final geometry.                           | Node.js    |
+| `sweep`             | Execute a Cartesian grid or Latin-hypercube batch over parameters and seeds using a JSON config file and `--concurrency` worker threads.                                               | Node.js    |
+| `optimize-rotation` | Load a knot JSON (or preset) and sweep/optimize $\mathrm{SO}(3)$ rotations across `timelike`, `spacelike`, `lightlike` and multiple $c$ values.                                        | Node.js    |
+| `render`            | Launch headless Playwright against `index.html`, inject a saved knot JSON + params via `window.__SPACELIKE_KNOTS__`, and capture PNG snapshots of `#knot-canvas` and `#matrix-canvas`. | Playwright |
+| `verify`            | Run determinism checks, invariant assertions, and Node.js-vs-Playwright numerical parity checks.                                                                                       | Hybrid     |
 
 ### 3.2 Flag Reference (Mapped to `docs/algorithm-and-math.md`)
 
-| CLI Flag | Symbol / Param | Type | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `--knot` | `knotType` | enum | `trefoil` | `random` \| `trefoil` \| `figure8` \| `cinquefoil` \| `unknot` (or path to `.json` points) |
-| `--n` | $N$ (`n`) | int | `64` | Number of knot vertices (`[16, 256]`, unbounded in CLI) |
-| `--control-points` | $M$ (`controlPoints`) | int | `14` | Control points for `random` spline |
-| `--metric` | `metricMode` | enum | `minkowski` | `euclidean` \| `minkowski` \| `minkowski-x` \| `minkowski-y` |
-| `--c` | $c$ (`c`) | float | `1.0` | Minkowski time/space ratio |
-| `--edge-length` | $d_0$ (`targetEdgeLength`) | float | `0.15` | Target adjacent edge length |
-| `--stiffness` | $k$ (`edgeStiffness`) | float | `10.0` | Edge spring stiffness |
-| `--repel` | $r$ (`repulsionStrength`) | float | `0.5` | Non-adjacent repulsion strength |
-| `--cutoff` | $r_c$ (`repulsionCutoff`) | float | `0.5` | Soft repulsion cutoff radius |
-| `--optimizer` | `optimizerType` | enum | `adam` | `adam` \| `qqn` \| `lbfgs` |
-| `--lr` | $\eta$ (`lr`) | float | `0.01` | Main optimizer learning rate |
-| `--redist-lr` | $\eta_{\text{red}}$ (`redistributeLr`) | float | `0.05` | Frozen-spline redistribution LR (`0` disables redistribution) |
-| `--redist-every` | $f_{\text{red}}$ (`redistributeEvery`) | int | `1` | Redistribution cadence in steps |
-| `--entropy-weight` | $w_H$ (`entropyWeight`) | float | `0.0` | Distance-entropy weight (CLI supports signed $w_H \ne 0$ when `--allow-negative-entropy` is set) |
-| `--entropy-tau` | $\tau$ (`entropyTau`) | float | `0.1` | Soft-histogram RBF bandwidth |
-| `--steps` | $T$ | int | `500` | Number of `trainStep()` iterations |
-| `--sample-every` | — | int | `10` | Record a time-series row every $k$ steps |
-| `--seed` | — | int | `42` | Deterministic PRNG seed |
-| `--config` | — | path | — | JSON config file (overrides defaults; CLI flags override config) |
-| `--concurrency` | — | int | `4` | Worker threads for `sweep` |
-| `--out` | — | dir | `./results/<run-id>` | Output directory |
-| `--format` | — | enum | `jsonl` | `jsonl` \| `csv` \| `json` |
-| `--export-stl` | — | bool | `false` | Export final knot tube mesh as ASCII STL |
-| `--headless` | — | bool | `true` | Playwright headless flag (`render` / `verify`) |
-| `--timeout` | — | int | `30000` | Timeout in ms for Playwright operations |
-| `--quiet` | — | bool | `false` | Suppress progress logs |
+| CLI Flag           | Symbol / Param                         | Type  | Default              | Description                                                                                      |
+| :----------------- | :------------------------------------- | :---- | :------------------- | :----------------------------------------------------------------------------------------------- |
+| `--knot`           | `knotType`                             | enum  | `trefoil`            | `random` \| `trefoil` \| `figure8` \| `cinquefoil` \| `unknot` (or path to `.json` points)       |
+| `--n`              | $N$ (`n`)                              | int   | `64`                 | Number of knot vertices (`[16, 256]`, unbounded in CLI)                                          |
+| `--control-points` | $M$ (`controlPoints`)                  | int   | `14`                 | Control points for `random` spline                                                               |
+| `--metric`         | `metricMode`                           | enum  | `minkowski`          | `euclidean` \| `minkowski` \| `minkowski-x` \| `minkowski-y`                                     |
+| `--c`              | $c$ (`c`)                              | float | `1.0`                | Minkowski time/space ratio                                                                       |
+| `--edge-length`    | $d_0$ (`targetEdgeLength`)             | float | `0.15`               | Target adjacent edge length                                                                      |
+| `--stiffness`      | $k$ (`edgeStiffness`)                  | float | `10.0`               | Edge spring stiffness                                                                            |
+| `--repel`          | $r$ (`repulsionStrength`)              | float | `0.5`                | Non-adjacent repulsion strength                                                                  |
+| `--cutoff`         | $r_c$ (`repulsionCutoff`)              | float | `0.5`                | Soft repulsion cutoff radius                                                                     |
+| `--optimizer`      | `optimizerType`                        | enum  | `adam`               | `adam` \| `qqn` \| `lbfgs`                                                                       |
+| `--lr`             | $\eta$ (`lr`)                          | float | `0.01`               | Main optimizer learning rate                                                                     |
+| `--redist-lr`      | $\eta_{\text{red}}$ (`redistributeLr`) | float | `0.05`               | Frozen-spline redistribution LR (`0` disables redistribution)                                    |
+| `--redist-every`   | $f_{\text{red}}$ (`redistributeEvery`) | int   | `1`                  | Redistribution cadence in steps                                                                  |
+| `--entropy-weight` | $w_H$ (`entropyWeight`)                | float | `0.0`                | Distance-entropy weight (CLI supports signed $w_H \ne 0$ when `--allow-negative-entropy` is set) |
+| `--entropy-tau`    | $\tau$ (`entropyTau`)                  | float | `0.1`                | Soft-histogram RBF bandwidth                                                                     |
+| `--steps`          | $T$                                    | int   | `500`                | Number of `trainStep()` iterations                                                               |
+| `--sample-every`   | —                                      | int   | `10`                 | Record a time-series row every $k$ steps                                                         |
+| `--seed`           | —                                      | int   | `42`                 | Deterministic PRNG seed                                                                          |
+| `--config`         | —                                      | path  | —                    | JSON config file (overrides defaults; CLI flags override config)                                 |
+| `--concurrency`    | —                                      | int   | `4`                  | Worker threads for `sweep`                                                                       |
+| `--out`            | —                                      | dir   | `./results/<run-id>` | Output directory                                                                                 |
+| `--format`         | —                                      | enum  | `jsonl`              | `jsonl` \| `csv` \| `json`                                                                       |
+| `--export-stl`     | —                                      | bool  | `false`              | Export final knot tube mesh as ASCII STL                                                         |
+| `--headless`       | —                                      | bool  | `true`               | Playwright headless flag (`render` / `verify`)                                                   |
+| `--timeout`        | —                                      | int   | `30000`              | Timeout in ms for Playwright operations                                                          |
+| `--quiet`          | —                                      | bool  | `false`              | Suppress progress logs                                                                           |
 
 ### 3.3 Example `sweep` Config Schema & Exit Codes
 
