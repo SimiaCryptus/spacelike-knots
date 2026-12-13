@@ -20,6 +20,16 @@
     <!-- TensorFlow.js -->
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
 
+    <!-- Three.js ES Module Import Map -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -61,24 +71,44 @@
   <!-- manifest:seo:end -->
   </head>
   <body>
-    <a class="home-link" href="../../index.html" title="Back to home">← Home</a>
     <div id="loading">
       <div class="spinner"></div>
       <div>Initializing TensorFlow.js...</div>
     </div>
 
     <header>
-      <h1>
-        Knot Topology Lab
-        <span class="badge">Distance Matrix</span>
-      </h1>
+      <div class="header-left">
+        <h1>
+          Knot Topology Lab
+          <span class="badge">Distance Matrix</span>
+        </h1>
+      </div>
+      <div class="header-right">
+        <div id="dock-toolbar" class="dock-toolbar" aria-label="Workspace panels"></div>
+        <a class="home-link" href="../../index.html" title="Back to home">← Home</a>
+      </div>
     </header>
 
-    <main>
-      <!-- Controls Sidebar -->
-      <aside class="panel">
-        <div class="panel-header">Knot Configuration</div>
+    <main id="dock-workspace"></main>
+    <div id="dock-float-layer"></div>
 
+    <!-- Panel Source Templates (reparented into docked stacks or floating windows by DockManager) -->
+    <div id="dock-panel-sources" style="display: none">
+      <!-- Panel 1: Knot & Metric Controls -->
+      <section id="panel-knot-controls" class="dock-panel-content panel-scroll">
+        <div class="panel-header">Simulation Actions</div>
+        <div class="button-group">
+          <button id="btn-toggle" class="btn-primary">Start</button>
+          <button id="btn-reset" class="btn-secondary">Reset</button>
+          <button id="btn-step" class="btn-secondary">Step</button>
+          <button id="btn-distribute" class="btn-secondary">Redistribute</button>
+          <button id="btn-copy" class="btn-secondary">Copy</button>
+          <button id="btn-paste" class="btn-secondary">Paste</button>
+          <button id="btn-orbit-knot" class="btn-secondary">Orbit Knot</button>
+          <button id="btn-export-stl" class="btn-secondary">Export STL</button>
+        </div>
+
+        <div class="panel-header">Knot Configuration</div>
         <div class="control-group">
           <label>Knot Type</label>
           <select id="knot-select">
@@ -88,22 +118,6 @@
             <option value="cinquefoil">Cinquefoil (5₁)</option>
             <option value="unknot">Unknot (Circle)</option>
           </select>
-        </div>
-        <div class="control-group">
-          <label>Distance Metric</label>
-          <select id="metric-select">
-            <option value="euclidean">Euclidean (L2)</option>
-            <option value="minkowski">Minkowski (Z=Time)</option>
-            <option value="minkowski-x">Minkowski (X=Time)</option>
-            <option value="minkowski-y">Minkowski (Y=Time)</option>
-          </select>
-        </div>
-        <div class="control-group" id="grp-c" style="display: none">
-          <label
-            >Time/Space Ratio (c)
-            <input type="number" class="value-input" id="val-c" value="1.0" step="0.1"
-          /></label>
-          <input type="range" id="param-c" min="0.1" max="5.0" step="0.1" value="1.0" />
         </div>
 
         <div class="control-group">
@@ -129,6 +143,63 @@
           <input type="range" id="param-ctrl" min="4" max="32" step="1" value="14" />
         </div>
 
+        <div class="panel-header">Metric &amp; Causality</div>
+        <div class="control-group">
+          <label>Distance Metric</label>
+          <select id="metric-select">
+            <option value="euclidean">Euclidean (L2)</option>
+            <option value="minkowski">Minkowski (Z=Time)</option>
+            <option value="minkowski-x">Minkowski (X=Time)</option>
+            <option value="minkowski-y">Minkowski (Y=Time)</option>
+          </select>
+        </div>
+
+        <div class="control-group" id="grp-c" style="display: none">
+          <label
+            >Time/Space Ratio (c)
+            <input type="number" class="value-input" id="val-c" value="1.0" step="0.1"
+          /></label>
+          <input type="range" id="param-c" min="0.1" max="5.0" step="0.1" value="1.0" />
+        </div>
+
+        <div class="control-group">
+          <div class="button-group">
+            <button id="btn-opt-time" class="btn-secondary">Max Timelike</button>
+            <button id="btn-opt-space" class="btn-secondary">Max Spacelike</button>
+            <button id="btn-opt-light" class="btn-secondary">Max Lightlike</button>
+            <button id="btn-align-time" class="btn-secondary">Align Time Axis</button>
+          </div>
+          <div class="math-block" style="margin-top: 0.35rem">
+            Optimizes SO(3) rotation to extremize timelike, spacelike, or lightlike separation.
+          </div>
+        </div>
+
+        <div class="panel-header">Display &amp; WebXR</div>
+        <div class="control-group">
+          <label>
+            Auto-Rotate
+            <input type="checkbox" id="chk-autorotate" checked style="width: auto" />
+          </label>
+          <label>
+            Show Edges
+            <input type="checkbox" id="chk-edges" checked style="width: auto" />
+          </label>
+          <label>
+            Solid View
+            <input type="checkbox" id="chk-solid" style="width: auto" />
+          </label>
+        </div>
+
+        <div class="control-group">
+          <button id="btn-enter-vr" class="btn-secondary" disabled>Enter VR</button>
+          <div id="vr-status" class="math-block" style="margin-top: 0.35rem">
+            Checking VR support...
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Physics, Optimizer & Entropy Controls -->
+      <section id="panel-physics-controls" class="dock-panel-content panel-scroll">
         <div class="panel-header">Physics Parameters</div>
 
         <div class="control-group">
@@ -179,7 +250,6 @@
         </div>
 
         <div class="panel-header">Optimization</div>
-
         <div class="control-group">
           <label>Optimizer</label>
           <select id="opt-optimizer">
@@ -188,6 +258,7 @@
             <option value="lbfgs">L-BFGS</option>
           </select>
         </div>
+
         <div class="control-group">
           <label
             >Learning Rate
@@ -195,6 +266,7 @@
           /></label>
           <input type="range" id="param-lr" min="0.001" max="0.1" step="0.001" value="0.01" />
         </div>
+
         <div class="panel-header">Entropy-Extremal</div>
         <div class="control-group">
           <label
@@ -203,60 +275,16 @@
           /></label>
           <input type="range" id="param-entropy" min="-10.0" max="10.0" step="0.01" value="0.0" />
           <div style="font-size: 0.6rem; color: var(--text-muted); margin-top: -2px">
-            Maximize Shannon entropy of pairwise distances (0 = off)
+            Maximize (+) or minimize (−) Shannon entropy of pairwise distances (0 = off)
           </div>
         </div>
+
         <div class="control-group">
           <label
             >Entropy Bin Width (τ)
             <input type="number" class="value-input" id="val-entropy-tau" value="0.1" step="0.01"
           /></label>
           <input type="range" id="param-entropy-tau" min="0.02" max="0.5" step="0.01" value="0.1" />
-        </div>
-        <div class="panel-header">Metric Optimization</div>
-        <div class="control-group">
-          <div class="button-group">
-            <button id="btn-opt-time" class="btn-secondary">Max Timelike</button>
-            <button id="btn-opt-space" class="btn-secondary">Max Spacelike</button>
-            <button id="btn-opt-light" class="btn-secondary">Max Lightlike</button>
-            <button id="btn-align-time" class="btn-secondary">Align Time Axis</button>
-          </div>
-          <div class="math-block" style="margin-top: 0.5rem">
-            Optimizes rotation to minimize/maximize required c for lightlike separation.
-          </div>
-        </div>
-
-        <div class="control-group">
-          <label>
-            Auto-Rotate
-            <input type="checkbox" id="chk-autorotate" checked style="width: auto" />
-          </label>
-          <label>
-            Show Edges
-            <input type="checkbox" id="chk-edges" checked style="width: auto" />
-          </label>
-          <label>
-            Solid View
-            <input type="checkbox" id="chk-solid" style="width: auto" />
-          </label>
-        </div>
-
-        <div class="button-group">
-          <button id="btn-toggle" class="btn-primary">Start</button>
-          <button id="btn-reset" class="btn-secondary">Reset</button>
-          <button id="btn-step" class="btn-secondary">Step</button>
-          <button id="btn-distribute" class="btn-secondary">Redistribute</button>
-          <button id="btn-copy" class="btn-secondary">Copy</button>
-          <button id="btn-paste" class="btn-secondary">Paste</button>
-          <button id="btn-orbit-knot" class="btn-secondary">Orbit Knot</button>
-          <button id="btn-export-stl" class="btn-secondary">Export STL</button>
-        </div>
-        <div class="panel-header">Immersive (WebXR)</div>
-        <div class="control-group">
-          <button id="btn-enter-vr" class="btn-secondary" disabled>Enter VR</button>
-          <div id="vr-status" class="math-block" style="margin-top: 0.5rem">
-            Checking VR support...
-          </div>
         </div>
 
         <div class="math-block" id="math-block">
@@ -271,10 +299,10 @@
           L_entropy = −w · H(D)<br />
           H(D) = −Σₖ pₖ log pₖ
         </div>
-      </aside>
+      </section>
 
-      <!-- 3D Knot Visualization -->
-      <div class="viz-container">
+      <!-- Panel 3: 3D Knot Visualization -->
+      <section id="panel-knot-view" class="dock-panel-content viz-container">
         <div class="metrics-bar">
           <div class="metric-card">
             <span class="metric-label">Total Loss</span>
@@ -311,10 +339,10 @@
         <div class="canvas-wrapper">
           <canvas id="knot-canvas"></canvas>
         </div>
-      </div>
+      </section>
 
-      <!-- Distance Matrix Visualization -->
-      <div class="matrix-container">
+      <!-- Panel 4: Distance / Causal Matrix -->
+      <section id="panel-matrix-view" class="dock-panel-content matrix-container">
         <div class="metrics-bar">
           <div class="metric-card">
             <span class="metric-label">Min Distance</span>
@@ -344,8 +372,110 @@
             <span id="colorbar-min">0.0</span>
           </div>
         </div>
-      </div>
-    </main>
+      </section>
+
+      <!-- Panel 5: Three.js + WebXR Roller Coaster Simulation -->
+      <section id="panel-coaster-view" class="dock-panel-content coaster-container">
+        <div class="coaster-toolbar">
+          <div class="coaster-btn-row">
+            <button id="btn-coaster-ride" class="btn-secondary coaster-sm-btn">Ride POV</button>
+            <button id="btn-coaster-chase" class="btn-secondary coaster-sm-btn">Chase</button>
+            <button id="btn-coaster-orbit" class="btn-primary coaster-sm-btn">Orbit</button>
+            <button id="btn-coaster-play" class="btn-secondary coaster-sm-btn">Pause</button>
+            <button id="btn-coaster-vr" class="btn-secondary coaster-sm-btn">Coaster VR</button>
+          </div>
+          <div class="coaster-speed-wrap">
+            <label for="param-coaster-speed">Speed</label>
+            <input type="range" id="param-coaster-speed" min="0.2" max="3.0" step="0.1" value="1.0" />
+          </div>
+        </div>
+        <div class="metrics-bar">
+          <div class="metric-card">
+            <span class="metric-label">Speed</span>
+            <span class="metric-value" id="metric-coaster-speed" style="color: var(--accent-primary)">--</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Elevation</span>
+            <span class="metric-value" id="metric-coaster-elev">--</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Tunnels</span>
+            <span class="metric-value" id="metric-coaster-tunnels" style="color: var(--warning)">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Zone</span>
+            <span class="metric-value" id="metric-coaster-zone" style="color: var(--accent-tertiary)">SURFACE</span>
+          </div>
+        </div>
+        <div id="coaster-canvas-container" class="coaster-canvas-wrapper"></div>
+      </section>
+
+      <!-- Panel 6: Ground Plane & Tunnel Settings (Visual Normal + 0-Elevation Editor) -->
+      <section id="panel-ground-settings" class="dock-panel-content panel-scroll">
+        <div class="panel-header">Visual Ground-Plane Gizmo</div>
+        <div class="coaster-btn-row">
+          <button type="button" class="btn-primary coaster-sm-btn" data-gizmo-mode="normal">
+            Drag Normal n̂
+          </button>
+          <button type="button" class="btn-secondary coaster-sm-btn" data-gizmo-mode="origin">
+            Drag 0-Elev p₀
+          </button>
+          <button type="button" class="btn-secondary coaster-sm-btn" data-gizmo-mode="orbit">
+            Orbit Preview
+          </button>
+        </div>
+        <div class="ground-gizmo-wrapper">
+          <canvas id="ground-gizmo-canvas"></canvas>
+        </div>
+
+        <div class="panel-header">Elevation Profile &amp; Tunnel Cut</div>
+        <div class="ground-profile-wrapper">
+          <canvas id="ground-elevation-canvas"></canvas>
+        </div>
+
+        <div class="panel-header">Ground Normal Vector (n̂)</div>
+        <div class="vec3-input-row">
+          <label>nₓ <input type="number" class="value-input" id="ground-nx" value="0.000" step="0.05" /></label>
+          <label>nᵧ <input type="number" class="value-input" id="ground-ny" value="1.000" step="0.05" /></label>
+          <label>n_z <input type="number" class="value-input" id="ground-nz" value="0.000" step="0.05" /></label>
+        </div>
+        <div class="coaster-btn-row">
+          <button type="button" id="btn-ground-ny" class="btn-secondary coaster-sm-btn">+Y Up</button>
+          <button type="button" id="btn-ground-nz" class="btn-secondary coaster-sm-btn">+Z Up</button>
+          <button type="button" id="btn-ground-nx" class="btn-secondary coaster-sm-btn">+X Up</button>
+          <button type="button" id="btn-ground-flip" class="btn-secondary coaster-sm-btn">Flip −n̂</button>
+        </div>
+
+        <div class="panel-header">0-Elevation Point (p₀)</div>
+        <div class="vec3-input-row">
+          <label>x₀ <input type="number" class="value-input" id="ground-ox" value="0.000" step="0.05" /></label>
+          <label>y₀ <input type="number" class="value-input" id="ground-oy" value="0.000" step="0.05" /></label>
+          <label>z₀ <input type="number" class="value-input" id="ground-oz" value="0.000" step="0.05" /></label>
+        </div>
+        <div class="button-group">
+          <button type="button" id="btn-origin-center" class="btn-secondary coaster-sm-btn">Knot Center</button>
+          <button type="button" id="btn-origin-bottom" class="btn-secondary coaster-sm-btn">Lowest (No Tunnel)</button>
+          <button type="button" id="btn-origin-mid" class="btn-secondary coaster-sm-btn">Mid-Cut (Tunnels)</button>
+          <button type="button" id="btn-origin-zero" class="btn-secondary coaster-sm-btn">Origin (0,0,0)</button>
+        </div>
+
+        <div class="panel-header">Tunnel &amp; Track Scale</div>
+        <div class="control-group">
+          <label
+            >Tunnel Radius (m)
+            <input type="number" class="value-input" id="val-tunnel-radius" value="2.6" step="0.2"
+          /></label>
+          <input type="range" id="param-tunnel-radius" min="1.2" max="6.0" step="0.2" value="2.6" />
+        </div>
+        <div class="control-group">
+          <label
+            >Track Scale (m/unit)
+            <input type="number" class="value-input" id="val-coaster-scale" value="24" step="1"
+          /></label>
+          <input type="range" id="param-coaster-scale" min="8" max="60" step="1" value="24" />
+        </div>
+      </section>
+    </div>
 
     <script type="module" src="main.js"></script>
   </body>

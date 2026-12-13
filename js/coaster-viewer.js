@@ -1,0 +1,647 @@
+/**
+ * Three.js + WebXR Roller Coaster Simulation Viewer for Spacelike Knots.
+ *
+ * Renders the live knot curve as a full-scale dual-rail steel roller coaster with:
+ * - Custom ground plane aligned to the user's Ground Normal & 0-Elevation Point
+ * - Auto-generated underground tunnels with glowing interior ribs & entry/exit portals
+ * - Above-ground support pillars
+ * - Energy-conserving coaster train physics with Ride / Chase / Orbit cameras
+ * - Optional immersive WebXR VR ride via Three.js WebXRManager
+ */
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {
+  sampleCoasterTrack,
+  detectTunnelIntervals,
+  evaluateTrackAtArcLength,
+  computeCoasterSpeed,
+} from './coaster-geometry.js';
+
+function disposeObject3D(obj) {
+  obj.traverse((child) => {
+    if (child.geometry) child.geometry.dispose();
+    if (child.material) {
+      if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
+      else child.material.dispose();
+    }
+  });
+}
+
+/**
+ * Build a smooth closed or open tube BufferGeometry along a list of track samples,
+ * offset laterally/vertically by (offsetR, offsetU) with radius `radius`.
+ */
+function buildTubeGeometry(samples, radius, radialSegs, isClosed, offsetR = 0, offsetU = 0) {
+  const count = samples.length;
+  if (count < 2) return null;
+
+  const ringCount = isClosed ? count + 1 : count;
+  const vertsPerRing = radialSegs + 1;
+  const positions = new Float32Array(ringCount * vertsPerRing * 3);
+  const normals = new Float32Array(ringCount * vertsPerRing * 3);
+  const uvs = new Float32Array(ringCount * vertsPerRing * 2);
+
+  for (let i = 0; i < ringCount; i++) {
+    const s = samples[i % count];
+    const cx = s.pos[0] + s.right[0] * offsetR + s.up[0] * offsetU;
+    const cy = s.pos[1] + s.right[1] * offsetR + s.up[1] * offsetU;
+    const cz = s.pos[2] + s.right[2] * offsetR + s.up[2] * offsetU;
+
+    const vCoord = i / (ringCount - 1);
+
+    for (let j = 0; j <= radialSegs; j++) {
+      const theta = (j / radialSegs) * Math.PI * 2;
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+
+      const nx = s.right[0] * cosT + s.up[0] * sinT;
+      const ny = s.right[1] * cosT + s.up[1] * sinT;
+      const nz = s.right[2] * cosT + s.up[2] * sinT;
+
+      const idx = i * vertsPerRing + j;
+      positions[idx * 3] = cx + nx * radius;
+      positions[idx * 3 + 1] = cy + ny * radius;
+      positions[idx * 3 + 2] = cz + nz * radius;
+
+      normals[idx * 3] = nx;
+      normals[idx * 3 + 1] = ny;
+      normals[idx * 3 + 2] = nz;
+
+      uvs[idx * 2] = j / radialSegs;
+      uvs[idx * 2 + 1] = vCoord;
+    }
+  }
+
+  const indices = [];
+  for (let i = 0; i < ringCount - 1; i++) {
+    for (let j = 0; j < radialSegs; j++) {
+      const a = i * vertsPerRing + j;
+      const b = (i + 1) * vertsPerRing + j;
+      const c = (i + 1) * vertsPerRing + (j + 1);
+      const d = i * vertsPerRing + (j + 1);
+      indices.push(a, b, d);
+      indices.push(b, c, d);
+    }
+  }
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geom.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geom.setIndex(indices);
+  return geom;
+}
+
+export class CoasterViewer {
+  /**
+   * @param {Object} opts
+   * @param {HTMLElement} opts.container - Container element for the Three.js canvas.
+   * @param {Function} opts.getPoints - Returns [[x,y,z], ...] knot coordinates.
+   * @param {Function} opts.getGround - Returns { normal, origin, scale, tunnelRadius }.
+   * @param {Function} [opts.onStats] - Callback ({ speedKmh, elevation, inTunnel, tunnelCount, undergroundPct }).
+   * @param {Function} [opts.onXRChange] - Callback (isPresenting: boolean).
+   */
+  constructor(opts) {
+    this.container = opts.container;
+    this.getPoints = opts.getPoints;
+    this.getGround = opts.getGround;
+    this.onStats = opts.onStats || null;
+    this.onXRChange = opts.onXRChange || null;
+
+    this.cameraMode = 'orbit'; // 'ride' | 'chase' | 'orbit'
+    this.isPlaying = true;
+    this.speedScale = 1.0;
+    this.arcS = 0;
+    this.lastTime = performance.now();
+
+    this.track = null;
+    this.tunnelInfo = { tunnels: [], undergroundFraction: 0 };
+    this.dirty = true;
+    this.xrSession = null;
+    this.xrSupported = false;
+
+    this._initScene();
+    this._initTrain();
+    this._checkXRSupport();
+
+    this._resizeObserver = new ResizeObserver(() => this.resize());
+    this._resizeObserver.observe(this.container);
+    this.resize();
+
+    // Use Three.js setAnimationLoop so WebXR sessions work seamlessly
+    this.renderer.setAnimationLoop((time) => this._tick(time));
+  }
+
+  _initScene() {
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x0b0f19);
+    this.scene.fog = new THREE.FogExp2(0x0b0f19, 0.0055);
+
+    const w = Math.max(1, this.container.clientWidth);
+    const h = Math.max(1, this.container.clientHeight);
+
+    this.camera = new THREE.PerspectiveCamera(65, w / h, 0.1, 600);
+    this.camera.position.set(28, 20, 32);
+
+    // Rig used to position camera (and VR headset) on the coaster car
+    this.xrRig = new THREE.Group();
+    this.xrRig.add(this.camera);
+    this.scene.add(this.xrRig);
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(w, h);
+    this.renderer.xr.enabled = true;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.15;
+
+    this.container.innerHTML = '';
+    this.container.appendChild(this.renderer.domElement);
+
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.07;
+    this.controls.target.set(0, 4, 0);
+
+    // Lighting
+    const hemi = new THREE.HemisphereLight(0x8ecae6, 0x1b263b, 0.9);
+    this.scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xffffff, 1.35);
+    sun.position.set(45, 70, 35);
+    this.scene.add(sun);
+
+    const rim = new THREE.DirectionalLight(0x00d2ff, 0.45);
+    rim.position.set(-40, 20, -35);
+    this.scene.add(rim);
+
+    // Ground plane (Y = 0) with translucent surface so underground tunnels are visible in Orbit mode
+    this.groundGroup = new THREE.Group();
+
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0x16241d,
+      roughness: 0.92,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.72,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const groundMesh = new THREE.Mesh(new THREE.CircleGeometry(140, 64), groundMat);
+    groundMesh.rotation.x = -Math.PI / 2;
+    this.groundGroup.add(groundMesh);
+
+    const grid = new THREE.GridHelper(160, 40, 0x00d2ff, 0x1e332c);
+    grid.position.y = 0.02;
+    grid.material.opacity = 0.35;
+    grid.material.transparent = true;
+    this.groundGroup.add(grid);
+
+    // Visual marker at the 0-elevation origin point (0, 0, 0) + normal arrow (+Y)
+    const originRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.45, 0.7, 32),
+      new THREE.MeshBasicMaterial({ color: 0x00ff9d, side: THREE.DoubleSide })
+    );
+    originRing.rotation.x = -Math.PI / 2;
+    originRing.position.y = 0.04;
+    this.groundGroup.add(originRing);
+
+    const normalArrow = new THREE.ArrowHelper(
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, 0, 0),
+      3.5,
+      0x00ff9d,
+      0.8,
+      0.45
+    );
+    this.groundGroup.add(normalArrow);
+
+    this.scene.add(this.groundGroup);
+
+    // Dynamic group holding rails, ties, supports, and auto-generated tunnels
+    this.trackGroup = new THREE.Group();
+    this.scene.add(this.trackGroup);
+  }
+
+  _initTrain() {
+    this.trainGroup = new THREE.Group();
+    this.cars = [];
+
+    const bodyGeom = new THREE.BoxGeometry(1.15, 0.55, 1.9);
+    const noseGeom = new THREE.BoxGeometry(1.0, 0.38, 0.55);
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: 0xff3b6b,
+      roughness: 0.3,
+      metalness: 0.65,
+    });
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: 0x00d2ff,
+      emissive: 0x004466,
+      roughness: 0.25,
+      metalness: 0.8,
+    });
+
+    for (let c = 0; c < 3; c++) {
+      const car = new THREE.Group();
+      const body = new THREE.Mesh(bodyGeom, bodyMat);
+      body.position.y = 0.42;
+      car.add(body);
+
+      if (c === 0) {
+        const nose = new THREE.Mesh(noseGeom, trimMat);
+        nose.position.set(0, 0.36, 1.1);
+        car.add(nose);
+
+        // Headlamp illuminates underground tunnels as the car enters
+        const headlamp = new THREE.PointLight(0xfff1cc, 18, 28, 1.4);
+        headlamp.position.set(0, 0.75, 1.5);
+        car.add(headlamp);
+      }
+
+      this.cars.push(car);
+      this.trainGroup.add(car);
+    }
+
+    this.scene.add(this.trainGroup);
+  }
+
+  async _checkXRSupport() {
+    if (!('xr' in navigator)) {
+      this.xrSupported = false;
+      return;
+    }
+    try {
+      this.xrSupported = await navigator.xr.isSessionSupported('immersive-vr');
+    } catch {
+      this.xrSupported = false;
+    }
+  }
+
+  async toggleXR() {
+    if (this.xrSession) {
+      await this.xrSession.end();
+      return;
+    }
+    if (!('xr' in navigator)) {
+      throw new Error('WebXR not supported in this browser.');
+    }
+    const session = await navigator.xr.requestSession('immersive-vr', {
+      optionalFeatures: ['local-floor', 'bounded-floor'],
+    });
+    this.xrSession = session;
+    session.addEventListener('end', () => {
+      this.xrSession = null;
+      this.xrRig.position.set(0, 0, 0);
+      this.xrRig.quaternion.identity();
+      if (this.onXRChange) this.onXRChange(false);
+    });
+    await this.renderer.xr.setSession(session);
+    // Default to first-person ride when entering VR
+    this.setCameraMode('ride');
+    if (this.onXRChange) this.onXRChange(true);
+  }
+
+  setCameraMode(mode) {
+    this.cameraMode = mode;
+    if (mode === 'orbit') {
+      this.xrRig.position.set(0, 0, 0);
+      this.xrRig.quaternion.identity();
+      this.controls.enabled = true;
+      this.trainGroup.visible = true;
+    } else {
+      this.controls.enabled = false;
+      this.trainGroup.visible = true;
+    }
+  }
+
+  setPlaying(playing) {
+    this.isPlaying = playing;
+  }
+
+  setSpeedScale(scale) {
+    this.speedScale = scale;
+  }
+
+  markDirty() {
+    this.dirty = true;
+  }
+
+  resize() {
+    if (!this.container || !this.renderer) return;
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    if (w <= 0 || h <= 0) return;
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false);
+  }
+
+  rebuildTrack() {
+    this.dirty = false;
+    const pts = this.getPoints();
+    if (!pts || pts.length < 3) return;
+
+    // Clear old track & tunnel meshes
+    while (this.trackGroup.children.length > 0) {
+      const child = this.trackGroup.children[0];
+      this.trackGroup.remove(child);
+      disposeObject3D(child);
+    }
+
+    const ground = this.getGround();
+    const tunnelRadius = ground.tunnelRadius ?? 2.6;
+
+    this.track = sampleCoasterTrack(pts, ground, {
+      numSamples: Math.max(180, Math.min(420, pts.length * 3)),
+      bankStrength: 0.35,
+      smoothCurve: true,
+    });
+
+    if (this.track.samples.length < 4) return;
+
+    const samples = this.track.samples;
+    const gauge = 0.52; // half-width between rails
+
+    // 1. Left Rail, Right Rail, and Center Spine
+    const railMat = new THREE.MeshStandardMaterial({
+      color: 0x00d2ff,
+      roughness: 0.28,
+      metalness: 0.78,
+    });
+    const spineMat = new THREE.MeshStandardMaterial({
+      color: 0x3b485e,
+      roughness: 0.55,
+      metalness: 0.65,
+    });
+
+    const leftGeom = buildTubeGeometry(samples, 0.08, 8, true, -gauge, 0);
+    const rightGeom = buildTubeGeometry(samples, 0.08, 8, true, gauge, 0);
+    const spineGeom = buildTubeGeometry(samples, 0.14, 8, true, 0, -0.34);
+
+    if (leftGeom) this.trackGroup.add(new THREE.Mesh(leftGeom, railMat));
+    if (rightGeom) this.trackGroup.add(new THREE.Mesh(rightGeom, railMat));
+    if (spineGeom) this.trackGroup.add(new THREE.Mesh(spineGeom, spineMat));
+
+    // 2. Instanced Cross-Ties (Sleepers)
+    const tieStep = Math.max(1, Math.floor(samples.length / 180));
+    const tieCount = Math.ceil(samples.length / tieStep);
+    const tieGeom = new THREE.BoxGeometry(gauge * 2.25, 0.09, 0.14);
+    const tieMat = new THREE.MeshStandardMaterial({
+      color: 0x2a3444,
+      roughness: 0.6,
+      metalness: 0.5,
+    });
+    const tieInst = new THREE.InstancedMesh(tieGeom, tieMat, tieCount);
+    const dummy = new THREE.Matrix4();
+    const basis = new THREE.Matrix4();
+    const posVec = new THREE.Vector3();
+    const rVec = new THREE.Vector3();
+    const uVec = new THREE.Vector3();
+    const tVec = new THREE.Vector3();
+
+    let tieIdx = 0;
+    for (let i = 0; i < samples.length && tieIdx < tieCount; i += tieStep) {
+      const s = samples[i];
+      rVec.set(s.right[0], s.right[1], s.right[2]);
+      uVec.set(s.up[0], s.up[1], s.up[2]);
+      tVec.set(s.tangent[0], s.tangent[1], s.tangent[2]);
+      basis.makeBasis(rVec, uVec, tVec);
+      posVec.set(
+        s.pos[0] - s.up[0] * 0.12,
+        s.pos[1] - s.up[1] * 0.12,
+        s.pos[2] - s.up[2] * 0.12
+      );
+      dummy.copy(basis).setPosition(posVec);
+      tieInst.setMatrixAt(tieIdx++, dummy);
+    }
+    tieInst.count = tieIdx;
+    tieInst.instanceMatrix.needsUpdate = true;
+    this.trackGroup.add(tieInst);
+
+    // 3. Above-Ground Support Pillars
+    const pillarSamples = [];
+    const pillarStride = Math.max(6, Math.floor(samples.length / 32));
+    for (let i = 0; i < samples.length; i += pillarStride) {
+      if (samples[i].y > 0.7) pillarSamples.push(samples[i]);
+    }
+    if (pillarSamples.length > 0) {
+      const pillarGeom = new THREE.CylinderGeometry(0.14, 0.22, 1, 8);
+      const pillarMat = new THREE.MeshStandardMaterial({
+        color: 0x475569,
+        roughness: 0.65,
+        metalness: 0.55,
+      });
+      const pillarInst = new THREE.InstancedMesh(pillarGeom, pillarMat, pillarSamples.length);
+      const scaleVec = new THREE.Vector3();
+      const quat = new THREE.Quaternion();
+
+      pillarSamples.forEach((s, idx) => {
+        const h = Math.max(0.2, s.y - 0.35);
+        posVec.set(s.pos[0], h * 0.5, s.pos[2]);
+        scaleVec.set(1, h, 1);
+        dummy.compose(posVec, quat, scaleVec);
+        pillarInst.setMatrixAt(idx, dummy);
+      });
+      pillarInst.instanceMatrix.needsUpdate = true;
+      this.trackGroup.add(pillarInst);
+    }
+
+    // 4. Auto-Generated Underground Tunnels + Interior Light Ribs + Ground Portals
+    this.tunnelInfo = detectTunnelIntervals(samples, 0.0);
+
+    if (this.tunnelInfo.tunnels.length > 0) {
+      const tunnelMat = new THREE.MeshStandardMaterial({
+        color: 0x2c241d,
+        roughness: 0.9,
+        metalness: 0.12,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.88,
+      });
+
+      const ribGeom = new THREE.TorusGeometry(tunnelRadius * 0.94, 0.08, 8, 24);
+      const ribMat = new THREE.MeshStandardMaterial({
+        color: 0xffaa00,
+        emissive: 0xff7700,
+        emissiveIntensity: 0.9,
+        roughness: 0.3,
+      });
+
+      const portalGeom = new THREE.TorusGeometry(tunnelRadius * 1.04, 0.22, 12, 28);
+      const portalMat = new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
+        emissive: 0x00d2ff,
+        emissiveIntensity: 0.35,
+        roughness: 0.5,
+        metalness: 0.4,
+      });
+
+      for (const tunnel of this.tunnelInfo.tunnels) {
+        if (tunnel.samples.length < 2) continue;
+
+        const tubeGeom = buildTubeGeometry(
+          tunnel.samples,
+          tunnelRadius,
+          18,
+          tunnel.isClosedLoop,
+          0,
+          0.45
+        );
+        if (tubeGeom) {
+          this.trackGroup.add(new THREE.Mesh(tubeGeom, tunnelMat));
+        }
+
+        // Illuminated interior tunnel ribs for speed sensation & subterranean readability
+        const ribStride = Math.max(3, Math.floor(tunnel.samples.length / 18));
+        const ribIndices = [];
+        for (let i = 1; i < tunnel.samples.length - 1; i += ribStride) {
+          ribIndices.push(i);
+        }
+        if (ribIndices.length > 0) {
+          const ribInst = new THREE.InstancedMesh(ribGeom, ribMat, ribIndices.length);
+          ribIndices.forEach((si, idx) => {
+            const s = tunnel.samples[si];
+            rVec.set(s.right[0], s.right[1], s.right[2]);
+            uVec.set(s.up[0], s.up[1], s.up[2]);
+            tVec.set(s.tangent[0], s.tangent[1], s.tangent[2]);
+            basis.makeBasis(rVec, uVec, tVec);
+            posVec.set(
+              s.pos[0] + s.up[0] * 0.45,
+              s.pos[1] + s.up[1] * 0.45,
+              s.pos[2] + s.up[2] * 0.45
+            );
+            dummy.copy(basis).setPosition(posVec);
+            ribInst.setMatrixAt(idx, dummy);
+          });
+          ribInst.instanceMatrix.needsUpdate = true;
+          this.trackGroup.add(ribInst);
+        }
+
+        // Entry & Exit Portal Rings at Y = 0
+        for (const portal of [tunnel.entryPortal, tunnel.exitPortal]) {
+          if (!portal) continue;
+          const mesh = new THREE.Mesh(portalGeom, portalMat);
+          rVec.set(portal.right[0], portal.right[1], portal.right[2]);
+          uVec.set(portal.up[0], portal.up[1], portal.up[2]);
+          tVec.set(portal.tangent[0], portal.tangent[1], portal.tangent[2]);
+          basis.makeBasis(rVec, uVec, tVec);
+          mesh.quaternion.setFromRotationMatrix(basis);
+          mesh.position.set(
+            portal.pos[0] + portal.up[0] * 0.45,
+            portal.pos[1] + portal.up[1] * 0.45,
+            portal.pos[2] + portal.up[2] * 0.45
+          );
+          this.trackGroup.add(mesh);
+        }
+      }
+    }
+  }
+
+  _poseObjectOnTrack(obj, pose, upOffset = 0) {
+    const r = new THREE.Vector3(pose.right[0], pose.right[1], pose.right[2]);
+    const u = new THREE.Vector3(pose.up[0], pose.up[1], pose.up[2]);
+    const t = new THREE.Vector3(pose.tangent[0], pose.tangent[1], pose.tangent[2]);
+    const m = new THREE.Matrix4().makeBasis(r, u, t);
+    obj.quaternion.setFromRotationMatrix(m);
+    obj.position.set(
+      pose.pos[0] + pose.up[0] * upOffset,
+      pose.pos[1] + pose.up[1] * upOffset,
+      pose.pos[2] + pose.up[2] * upOffset
+    );
+  }
+
+  _tick(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
+    this.lastTime = now;
+
+    if (this.dirty) {
+      this.rebuildTrack();
+    }
+
+    if (this.track && this.track.totalLength > 0) {
+      const leadPose = evaluateTrackAtArcLength(this.track, this.arcS);
+      if (leadPose) {
+        const speed = computeCoasterSpeed(leadPose.y, this.track.maxY, {
+          speedScale: this.speedScale,
+        });
+
+        if (this.isPlaying) {
+          this.arcS = (this.arcS + speed * dt) % this.track.totalLength;
+        }
+
+        // Update 3-car train poses
+        const carSpacing = 2.15;
+        for (let c = 0; c < this.cars.length; c++) {
+          const carPose = evaluateTrackAtArcLength(this.track, this.arcS - c * carSpacing);
+          if (carPose) {
+            this._poseObjectOnTrack(this.cars[c], carPose, 0.05);
+          }
+        }
+
+        const inTunnel = leadPose.y < 0;
+
+        // Camera / WebXR Rig update
+        if (this.cameraMode === 'ride') {
+          const ridePose = evaluateTrackAtArcLength(this.track, this.arcS);
+          if (ridePose) {
+            if (this.xrSession) {
+              // In WebXR, move the xrRig to the lead car seat so head tracking works naturally
+              this._poseObjectOnTrack(this.xrRig, ridePose, 1.15);
+            } else {
+              this.xrRig.position.set(0, 0, 0);
+              this.xrRig.quaternion.identity();
+              const eyePos = new THREE.Vector3(
+                ridePose.pos[0] + ridePose.up[0] * 1.15,
+                ridePose.pos[1] + ridePose.up[1] * 1.15,
+                ridePose.pos[2] + ridePose.up[2] * 1.15
+              );
+              const lookAhead = evaluateTrackAtArcLength(this.track, this.arcS + 4.0) || ridePose;
+              const targetPos = new THREE.Vector3(
+                lookAhead.pos[0] + lookAhead.up[0] * 0.9,
+                lookAhead.pos[1] + lookAhead.up[1] * 0.9,
+                lookAhead.pos[2] + lookAhead.up[2] * 0.9
+              );
+              this.camera.position.copy(eyePos);
+              this.camera.up.set(ridePose.up[0], ridePose.up[1], ridePose.up[2]);
+              this.camera.lookAt(targetPos);
+            }
+          }
+        } else if (this.cameraMode === 'chase') {
+          const chasePose = evaluateTrackAtArcLength(this.track, this.arcS - 8.0) || leadPose;
+          const camPos = new THREE.Vector3(
+            chasePose.pos[0] + chasePose.up[0] * 3.5,
+            chasePose.pos[1] + chasePose.up[1] * 3.5,
+            chasePose.pos[2] + chasePose.up[2] * 3.5
+          );
+          const targetPos = new THREE.Vector3(
+            leadPose.pos[0] + leadPose.up[0] * 0.8,
+            leadPose.pos[1] + leadPose.up[1] * 0.8,
+            leadPose.pos[2] + leadPose.up[2] * 0.8
+          );
+          this.camera.position.lerp(camPos, 0.14);
+          this.camera.up.set(0, 1, 0);
+          this.camera.lookAt(targetPos);
+        } else {
+          this.controls.update();
+        }
+
+        // Report HUD stats
+        if (this.onStats) {
+          this.onStats({
+            speedKmh: speed * 3.6,
+            elevation: leadPose.y,
+            inTunnel,
+            tunnelCount: this.tunnelInfo.tunnels.length,
+            undergroundPct: Math.round(this.tunnelInfo.undergroundFraction * 100),
+          });
+        }
+      }
+    }
+
+    // Only render when container is visible (width > 0) or in active XR session
+    if (this.xrSession || (this.container.clientWidth > 0 && this.container.clientHeight > 0)) {
+      this.renderer.render(this.scene, this.camera);
+    }
+  }
+}

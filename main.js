@@ -4,6 +4,9 @@ import { OptimizerQQN } from './js/optimizer-qqn.js';
 import { KnotXR } from './js/webxr.js';
 import { computePolygonalEnergy, computeDiscreteWrithe } from './js/polygonal-core.js';
 import { computeMaxSafeStep } from './js/polygonal-ccd.js';
+import { DockManager } from './js/dock-manager.js';
+import { CoasterViewer } from './js/coaster-viewer.js';
+import { GroundSettingsUI } from './js/ground-settings-ui.js';
 
 /**
  * Knot Topology Lab
@@ -69,7 +72,20 @@ const state = {
   arcLengthVar: null,
   arcLengthTable: null,
   xr: null,
+  ground: {
+    normal: [0, 1, 0],
+    origin: [0, 0, 0],
+    scale: 24,
+    tunnelRadius: 2.6,
+  },
+  coasterViewer: null,
+  groundUI: null,
 };
+
+function notifyCoasterGeometryChanged() {
+  if (state.coasterViewer) state.coasterViewer.markDirty();
+  if (state.groundUI) state.groundUI.draw();
+}
 
 const els = {
   knotCanvas: document.getElementById('knot-canvas'),
@@ -596,6 +612,7 @@ function initializeKnot() {
   state.arcLengthTable = null;
   state.step = 0;
   state.metrics.ccdClamps = 0;
+  notifyCoasterGeometryChanged();
 }
 
 // --- Physics Simulation ---
@@ -1077,6 +1094,7 @@ function trainStep() {
     state.metrics.totalLoss = totalVal;
     state.step++;
     updateDistanceMatrix();
+    notifyCoasterGeometryChanged();
     return;
   }
 
@@ -1154,6 +1172,7 @@ function trainStep() {
 
   // Update distance matrix
   updateDistanceMatrix();
+  notifyCoasterGeometryChanged();
 }
 
 /**
@@ -1227,13 +1246,27 @@ function updateDistanceMatrix() {
 // --- Visualization ---
 
 function resizeCanvases() {
-  const knotContainer = els.knotCanvas.parentElement;
-  els.knotCanvas.width = knotContainer.clientWidth;
-  els.knotCanvas.height = knotContainer.clientHeight;
+  const knotContainer = els.knotCanvas && els.knotCanvas.parentElement;
+  if (knotContainer && knotContainer.clientWidth > 0 && knotContainer.clientHeight > 0) {
+    if (
+      els.knotCanvas.width !== knotContainer.clientWidth ||
+      els.knotCanvas.height !== knotContainer.clientHeight
+    ) {
+      els.knotCanvas.width = knotContainer.clientWidth;
+      els.knotCanvas.height = knotContainer.clientHeight;
+    }
+  }
 
-  const matrixContainer = els.matrixCanvas.parentElement;
-  els.matrixCanvas.width = matrixContainer.clientWidth;
-  els.matrixCanvas.height = matrixContainer.clientHeight;
+  const matrixContainer = els.matrixCanvas && els.matrixCanvas.parentElement;
+  if (matrixContainer && matrixContainer.clientWidth > 0 && matrixContainer.clientHeight > 0) {
+    if (
+      els.matrixCanvas.width !== matrixContainer.clientWidth ||
+      els.matrixCanvas.height !== matrixContainer.clientHeight
+    ) {
+      els.matrixCanvas.width = matrixContainer.clientWidth;
+      els.matrixCanvas.height = matrixContainer.clientHeight;
+    }
+  }
 }
 
 function project3D(x, y, z, width, height, scale) {
@@ -2126,14 +2159,232 @@ function setupEventListeners() {
   });
 }
 
+function setupDockWorkspace() {
+  const workspaceEl = document.getElementById('dock-workspace');
+  const floatLayerEl = document.getElementById('dock-float-layer');
+  const toolbarEl = document.getElementById('dock-toolbar');
+  if (!workspaceEl || !floatLayerEl) return;
+
+  const panels = [
+    {
+      id: 'knot-controls',
+      title: 'Knot & Metric',
+      el: document.getElementById('panel-knot-controls'),
+      defaultFloat: { x: 24, y: 64, w: 300, h: 560 },
+    },
+    {
+      id: 'physics-controls',
+      title: 'Physics & Optimizer',
+      el: document.getElementById('panel-physics-controls'),
+      defaultFloat: { x: 340, y: 64, w: 300, h: 560 },
+    },
+    {
+      id: 'ground-settings',
+      title: 'Ground & Tunnel',
+      el: document.getElementById('panel-ground-settings'),
+      defaultFloat: { x: 64, y: 90, w: 320, h: 620 },
+    },
+    {
+      id: 'knot-view',
+      title: '3D Knot',
+      el: document.getElementById('panel-knot-view'),
+      defaultFloat: { x: 160, y: 80, w: 560, h: 520 },
+    },
+    {
+      id: 'coaster-view',
+      title: 'Roller Coaster 3D',
+      el: document.getElementById('panel-coaster-view'),
+      defaultFloat: { x: 200, y: 96, w: 640, h: 540 },
+    },
+    {
+      id: 'matrix-view',
+      title: 'Distance Matrix',
+      el: document.getElementById('panel-matrix-view'),
+      defaultFloat: { x: 460, y: 90, w: 520, h: 520 },
+    },
+  ].filter((p) => p.el);
+
+  const defaultLayout = {
+    type: 'split',
+    direction: 'horizontal',
+    ratio: 0.23,
+    first: {
+      type: 'stack',
+      id: 'stack-controls',
+      panels: ['knot-controls', 'physics-controls', 'ground-settings'],
+      active: 'knot-controls',
+    },
+    second: {
+      type: 'split',
+      direction: 'horizontal',
+      ratio: 0.54,
+      first: {
+        type: 'stack',
+        id: 'stack-knot',
+        panels: ['knot-view', 'coaster-view'],
+        active: 'knot-view',
+      },
+      second: {
+        type: 'stack',
+        id: 'stack-matrix',
+        panels: ['matrix-view'],
+        active: 'matrix-view',
+      },
+    },
+  };
+
+  state.dockManager = new DockManager({
+    workspaceEl,
+    floatLayerEl,
+    toolbarEl,
+    panels,
+    defaultLayout,
+    onLayoutChange: () => {
+      resizeCanvases();
+      if (state.coasterViewer) state.coasterViewer.resize();
+      if (state.groundUI) state.groundUI.draw();
+    },
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => resizeCanvases());
+    if (els.knotCanvas && els.knotCanvas.parentElement) ro.observe(els.knotCanvas.parentElement);
+    if (els.matrixCanvas && els.matrixCanvas.parentElement) ro.observe(els.matrixCanvas.parentElement);
+  }
+}
+
+function setupCoasterAndGround() {
+  const coasterContainer = document.getElementById('coaster-canvas-container');
+  const btnRide = document.getElementById('btn-coaster-ride');
+  const btnChase = document.getElementById('btn-coaster-chase');
+  const btnOrbit = document.getElementById('btn-coaster-orbit');
+  const btnPlay = document.getElementById('btn-coaster-play');
+  const btnVr = document.getElementById('btn-coaster-vr');
+  const speedSlider = document.getElementById('param-coaster-speed');
+
+  const metricSpeed = document.getElementById('metric-coaster-speed');
+  const metricElev = document.getElementById('metric-coaster-elev');
+  const metricTunnels = document.getElementById('metric-coaster-tunnels');
+  const metricZone = document.getElementById('metric-coaster-zone');
+
+  if (coasterContainer) {
+    try {
+      state.coasterViewer = new CoasterViewer({
+        container: coasterContainer,
+        getPoints: getPointsArray,
+        getGround: () => state.ground,
+        onStats: ({ speedKmh, elevation, inTunnel, tunnelCount, undergroundPct }) => {
+          if (metricSpeed) metricSpeed.textContent = `${speedKmh.toFixed(0)} km/h`;
+          if (metricElev) metricElev.textContent = `${elevation.toFixed(1)} m`;
+          if (metricTunnels) metricTunnels.textContent = `${tunnelCount} (${undergroundPct}%)`;
+          if (metricZone) {
+            metricZone.textContent = inTunnel ? 'TUNNEL' : 'SURFACE';
+            metricZone.style.color = inTunnel ? 'var(--warning)' : 'var(--accent-tertiary)';
+          }
+        },
+        onXRChange: (presenting) => {
+          if (btnVr) {
+            btnVr.textContent = presenting ? 'Exit VR' : 'Coaster VR';
+            btnVr.classList.toggle('btn-primary', presenting);
+            btnVr.classList.toggle('btn-secondary', !presenting);
+          }
+        },
+      });
+
+      const setCamUI = (mode) => {
+        state.coasterViewer.setCameraMode(mode);
+        [
+          [btnRide, 'ride'],
+          [btnChase, 'chase'],
+          [btnOrbit, 'orbit'],
+        ].forEach(([btn, m]) => {
+          if (!btn) return;
+          btn.classList.toggle('btn-primary', mode === m);
+          btn.classList.toggle('btn-secondary', mode !== m);
+        });
+      };
+
+      if (btnRide) btnRide.addEventListener('click', () => setCamUI('ride'));
+      if (btnChase) btnChase.addEventListener('click', () => setCamUI('chase'));
+      if (btnOrbit) btnOrbit.addEventListener('click', () => setCamUI('orbit'));
+
+      if (btnPlay) {
+        btnPlay.addEventListener('click', () => {
+          const next = !state.coasterViewer.isPlaying;
+          state.coasterViewer.setPlaying(next);
+          btnPlay.textContent = next ? 'Pause' : 'Ride';
+        });
+      }
+
+      if (speedSlider) {
+        speedSlider.addEventListener('input', (e) => {
+          state.coasterViewer.setSpeedScale(parseFloat(e.target.value));
+        });
+      }
+
+      if (btnVr) {
+        btnVr.addEventListener('click', async () => {
+          try {
+            await state.coasterViewer.toggleXR();
+          } catch (err) {
+            console.warn('Coaster WebXR unavailable:', err);
+            btnVr.textContent = 'VR N/A';
+            setTimeout(() => (btnVr.textContent = 'Coaster VR'), 1800);
+          }
+        });
+      }
+    } catch (err) {
+      console.warn('CoasterViewer initialization skipped:', err);
+    }
+  }
+
+  const gizmoCanvas = document.getElementById('ground-gizmo-canvas');
+  const profileCanvas = document.getElementById('ground-elevation-canvas');
+  if (gizmoCanvas && profileCanvas) {
+    state.groundUI = new GroundSettingsUI({
+      gizmoCanvas,
+      profileCanvas,
+      groundState: state.ground,
+      getPoints: getPointsArray,
+      onChange: () => {
+        if (state.coasterViewer) state.coasterViewer.markDirty();
+      },
+      inputs: {
+        modeBtns: Array.from(document.querySelectorAll('[data-gizmo-mode]')),
+        nx: document.getElementById('ground-nx'),
+        ny: document.getElementById('ground-ny'),
+        nz: document.getElementById('ground-nz'),
+        ox: document.getElementById('ground-ox'),
+        oy: document.getElementById('ground-oy'),
+        oz: document.getElementById('ground-oz'),
+        btnNormalY: document.getElementById('btn-ground-ny'),
+        btnNormalZ: document.getElementById('btn-ground-nz'),
+        btnNormalX: document.getElementById('btn-ground-nx'),
+        btnNormalFlip: document.getElementById('btn-ground-flip'),
+        btnOriginCenter: document.getElementById('btn-origin-center'),
+        btnOriginBottom: document.getElementById('btn-origin-bottom'),
+        btnOriginMid: document.getElementById('btn-origin-mid'),
+        btnOriginZero: document.getElementById('btn-origin-zero'),
+        tunnelRadius: document.getElementById('param-tunnel-radius'),
+        valTunnelRadius: document.getElementById('val-tunnel-radius'),
+        coasterScale: document.getElementById('param-coaster-scale'),
+        valCoasterScale: document.getElementById('val-coaster-scale'),
+      },
+    });
+  }
+}
+
 async function init() {
   try {
     await tf.ready();
     els.loading.classList.add('hidden');
+    setupDockWorkspace();
     setupEventListeners();
     resizeCanvases();
     initializeKnot();
+    setupCoasterAndGround();
     updateDistanceMatrix();
+    notifyCoasterGeometryChanged();
     setupXR();
     animate();
   } catch (err) {
