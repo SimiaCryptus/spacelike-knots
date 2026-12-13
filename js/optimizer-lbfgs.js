@@ -1,5 +1,6 @@
 /**
- * Wrapper for TensorFlow.js optimizers to facilitate experimentation.
+ * Limited-Memory BFGS (L-BFGS) Optimizer for TensorFlow.js
+ * Supports crossing-free CCD step filtering and Armijo backtracking line search.
  * Assumes 'tf' is available globally (e.g. via CDN).
  */
 export class OptimizerLbfgs {
@@ -9,6 +10,7 @@ export class OptimizerLbfgs {
     this.history = [];
     this.lastX = null;
     this.lastGrad = null;
+    this.lastStepClamped = false;
   }
 
   /**
@@ -21,9 +23,17 @@ export class OptimizerLbfgs {
 
   /**
    * Applies gradients to variables.
-   * @param {Object} grads - Gradients returned by computeGradients.
+   * When `options.maxSafeStepFn` and/or `lossFunction` are provided, performs
+   * CCD-filtered Armijo backtracking line search on (0, alphaMax].
+   *
+   * @param {Object} grads - Gradients returned by computeGradients or custom grad map.
+   * @param {Function} [lossFunction] - Function returning scalar loss (number or tf.Tensor).
+   * @param {Object} [options] - Optional { maxSafeStepFn, currentLoss }.
    */
-  applyGradients(grads) {
+  applyGradients(grads, lossFunction = null, options = null) {
+    this.lastStepClamped = false;
+    const maxSafeStepFn = options && options.maxSafeStepFn;
+
     tf.tidy(() => {
       const varNames = Object.keys(grads).sort();
       const allVars = tf.engine().state.registeredVariables;
@@ -83,16 +93,70 @@ export class OptimizerLbfgs {
         r = r.add(s.mul(alphas[i].sub(beta)));
       }
 
-      const direction = r.neg();
-      const xNew = x.add(direction.mul(this.learningRate));
+      // Check descent condition; fall back to steepest descent if needed
+      let direction = r.neg();
+      const gDotD = g.dot(direction).dataSync()[0];
+      if (!(gDotD < 0)) {
+        direction = g.neg();
+      }
 
-      let offset = 0;
-      trainableVars.forEach((v) => {
-        const size = v.shape.reduce((a, b) => a * b, 1);
-        const newVal = xNew.slice([offset], [size]).reshape(v.shape);
-        v.assign(newVal);
-        offset += size;
-      });
+      const baseStep = direction.mul(this.learningRate);
+
+      const assignFlat = (flatTensor) => {
+        let offset = 0;
+        trainableVars.forEach((v) => {
+          const size = v.shape.reduce((a, b) => a * b, 1);
+          const newVal = flatTensor.slice([offset], [size]).reshape(v.shape);
+          v.assign(newVal);
+          offset += size;
+        });
+      };
+
+      let alphaMax = 1.0;
+      if (maxSafeStepFn && trainableVars.length === 1) {
+        const xArr = x.dataSync();
+        const dxArr = baseStep.dataSync();
+        const res = maxSafeStepFn(xArr, dxArr);
+        if (res.collided && res.alphaMax < 1.0) {
+          alphaMax = res.alphaMax;
+          this.lastStepClamped = true;
+        }
+      }
+
+      let alpha = alphaMax;
+
+      // Armijo backtracking line search when lossFunction is available and CCD/polygonal mode is active
+      if (lossFunction && maxSafeStepFn) {
+        const evalLoss = () => {
+          const val = lossFunction();
+          return typeof val === 'number' ? val : val.dataSync()[0];
+        };
+
+        const f0 =
+          options && typeof options.currentLoss === 'number' ? options.currentLoss : evalLoss();
+        const slope = g.dot(baseStep).dataSync()[0];
+        const c1 = 1e-4;
+
+        let accepted = false;
+        for (let bt = 0; bt < 8; bt++) {
+          const xTry = x.add(baseStep.mul(alpha));
+          assignFlat(xTry);
+          const fTry = evalLoss();
+          if (Number.isFinite(fTry) && fTry <= f0 + c1 * alpha * slope) {
+            accepted = true;
+            break;
+          }
+          alpha *= 0.5;
+          if (alpha < 1e-6) break;
+        }
+        if (!accepted) {
+          // Restore best tiny step or original x if even tiny step didn't decrease
+          assignFlat(x.add(baseStep.mul(alpha)));
+        }
+      } else {
+        const xNew = x.add(baseStep.mul(alpha));
+        assignFlat(xNew);
+      }
 
       if (this.lastX) tf.dispose(this.lastX);
       if (this.lastGrad) tf.dispose(this.lastGrad);

@@ -2,6 +2,8 @@ import { OptimizerLbfgs } from './js/optimizer-lbfgs.js';
 import { OptimizerAdam } from './js/optimizer-adam.js';
 import { OptimizerQQN } from './js/optimizer-qqn.js';
 import { KnotXR } from './js/webxr.js';
+import { computePolygonalEnergy, computeDiscreteWrithe } from './js/polygonal-core.js';
+import { computeMaxSafeStep } from './js/polygonal-ccd.js';
 
 /**
  * Knot Topology Lab
@@ -29,10 +31,13 @@ const state = {
   params: {
     n: 64,
     controlPoints: 14,
+    geometryMode: 'polygonal',
     targetEdgeLength: 0.15,
     edgeStiffness: 10.0,
+    bendStiffness: 0.05,
     repulsionStrength: 0.5,
     repulsionCutoff: 0.5,
+    preventCrossings: true,
     lr: 0.01,
     redistributeLr: 0.05,
     redistributeEvery: 1,
@@ -46,15 +51,20 @@ const state = {
   metrics: {
     totalLoss: 0,
     edgeLoss: 0,
+    bendLoss: 0,
     repulsionLoss: 0,
     entropyLoss: 0,
     entropy: 0,
+    writhe: 0,
+    ccdClamps: 0,
     minDist: 0,
     maxDist: 0,
     avgDist: 0,
   },
   distanceMatrix: null,
+  matrixSize: 0,
   minkowskiData: null,
+  matrixOffscreen: null,
   redistributeOptimizer: null,
   arcLengthVar: null,
   arcLengthTable: null,
@@ -66,6 +76,7 @@ const els = {
   matrixCanvas: document.getElementById('matrix-canvas'),
   loading: document.getElementById('loading'),
   knotSelect: document.getElementById('knot-select'),
+  geometrySelect: document.getElementById('geometry-select'),
   optimizerSelect: document.getElementById('opt-optimizer'),
   metricSelect: document.getElementById('metric-select'),
   grpC: document.getElementById('grp-c'),
@@ -79,10 +90,16 @@ const els = {
   valEdge: document.getElementById('val-edge'),
   stiffInput: document.getElementById('param-stiff'),
   valStiff: document.getElementById('val-stiff'),
+  grpBend: document.getElementById('grp-bend'),
+  bendInput: document.getElementById('param-bend'),
+  valBend: document.getElementById('val-bend'),
   repelInput: document.getElementById('param-repel'),
   valRepel: document.getElementById('val-repel'),
   cutoffInput: document.getElementById('param-cutoff'),
   valCutoff: document.getElementById('val-cutoff'),
+  grpCcd: document.getElementById('grp-ccd'),
+  chkCcd: document.getElementById('chk-ccd'),
+  mathBlock: document.getElementById('math-block'),
   lrInput: document.getElementById('param-lr'),
   valLr: document.getElementById('val-lr'),
   redistInput: document.getElementById('param-redist'),
@@ -94,6 +111,7 @@ const els = {
   entropyTauInput: document.getElementById('param-entropy-tau'),
   valEntropyTau: document.getElementById('val-entropy-tau'),
   metricEntropy: document.getElementById('metric-entropy'),
+  metricWrithe: document.getElementById('metric-writhe'),
   chkAutoRotate: document.getElementById('chk-autorotate'),
   chkEdges: document.getElementById('chk-edges'),
   btnToggle: document.getElementById('btn-toggle'),
@@ -441,16 +459,17 @@ function generateFigure8(numPoints) {
 }
 
 /**
- * Generate cinquefoil knot parametrically
+ * Generate cinquefoil (2, 5) torus knot parametrically (closed over t in [0, 2*pi))
  */
 function generateCinquefoil(numPoints) {
   const points = [];
   for (let i = 0; i < numPoints; i++) {
     const t = (i / numPoints) * 2 * Math.PI;
-    const x = Math.cos(t) * (2 - Math.cos((2 * t) / 5));
-    const y = Math.sin(t) * (2 - Math.cos((2 * t) / 5));
-    const z = -Math.sin((2 * t) / 5);
-    const scale = 0.35;
+    const r = 2 + Math.cos(5 * t);
+    const x = r * Math.cos(2 * t);
+    const y = r * Math.sin(2 * t);
+    const z = -Math.sin(5 * t);
+    const scale = 0.25;
     points.push([x * scale, y * scale, z * scale]);
   }
   return points;
@@ -472,25 +491,57 @@ function generateUnknot(numPoints) {
 }
 
 /**
- * Randomly redistribute points along the current spline curve
+ * Randomly redistribute points along the current curve (topology-preserving).
+ * In polygonal mode, resamples strictly along the piecewise-linear perimeter (no spline).
+ * In legacy spline-hybrid mode, resamples along the Catmull-Rom spline.
  */
 function redistributePoints() {
   if (!state.points) return;
   const controlPoints = state.points.arraySync();
   const n = controlPoints.length;
   const newPoints = [];
-  // Generate random sorted parameters to preserve topology
+  // Generate random sorted parameters to preserve cyclic order / topology
   const tValues = Array.from({ length: n }, () => Math.random()).sort((a, b) => a - b);
-  for (let i = 0; i < n; i++) {
-    const t = tValues[i];
-    const segment = Math.floor(t * n);
-    const localT = t * n - segment;
-    const p0 = controlPoints[(segment - 1 + n) % n];
-    const p1 = controlPoints[segment % n];
-    const p2 = controlPoints[(segment + 1) % n];
-    const p3 = controlPoints[(segment + 2) % n];
-    newPoints.push(catmullRom(p0, p1, p2, p3, localT));
+
+  if (state.params.geometryMode === 'polygonal') {
+    // Cumulative piecewise-linear arc length
+    const cumLen = new Float64Array(n + 1);
+    for (let i = 0; i < n; i++) {
+      const a = controlPoints[i];
+      const b = controlPoints[(i + 1) % n];
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+      cumLen[i + 1] = cumLen[i] + d;
+    }
+    const totalLen = cumLen[n];
+    if (totalLen < 1e-9) return;
+
+    let seg = 0;
+    for (let i = 0; i < n; i++) {
+      const s = tValues[i] * totalLen;
+      while (seg < n - 1 && cumLen[seg + 1] < s) seg++;
+      const segLen = cumLen[seg + 1] - cumLen[seg];
+      const frac = segLen > 1e-12 ? (s - cumLen[seg]) / segLen : 0;
+      const a = controlPoints[seg];
+      const b = controlPoints[(seg + 1) % n];
+      newPoints.push([
+        a[0] + frac * (b[0] - a[0]),
+        a[1] + frac * (b[1] - a[1]),
+        a[2] + frac * (b[2] - a[2]),
+      ]);
+    }
+  } else {
+    for (let i = 0; i < n; i++) {
+      const t = tValues[i];
+      const segment = Math.floor(t * n);
+      const localT = t * n - segment;
+      const p0 = controlPoints[(segment - 1 + n) % n];
+      const p1 = controlPoints[segment % n];
+      const p2 = controlPoints[(segment + 1) % n];
+      const p3 = controlPoints[(segment + 2) % n];
+      newPoints.push(catmullRom(p0, p1, p2, p3, localT));
+    }
   }
+
   state.points.dispose();
   state.points = tf.variable(tf.tensor2d(newPoints));
   // Reset optimizer to clear history
@@ -544,6 +595,7 @@ function initializeKnot() {
   state.redistributeOptimizer = createRedistributeOptimizer();
   state.arcLengthTable = null;
   state.step = 0;
+  state.metrics.ccdClamps = 0;
 }
 
 // --- Physics Simulation ---
@@ -928,11 +980,107 @@ function redistributeAlongFrozenSpline() {
 }
 
 /**
- * Single optimization step
+ * Single optimization step.
+ * - In 'polygonal' mode: pure piecewise-linear energy (edge + bending + C^2 IPC segment barrier)
+ *   with exact analytical Float64 gradients, spatial-hash broad phase, and optional exact CCD
+ *   crossing-free step filtering. No spline fitting or arc-length redistribution.
+ * - In 'spline-hybrid' mode: legacy TF.js vertex repulsion + alternating frozen Catmull-Rom
+ *   spline arc-length redistribution.
  */
 function trainStep() {
   if (!state.points) return;
 
+  if (state.params.geometryMode === 'polygonal') {
+    const n = state.params.n;
+    const coords = state.points.dataSync();
+    const polyRes = computePolygonalEnergy(coords, state.params, true);
+
+    const hasEntropy = state.params.entropyWeight !== 0;
+
+    // Combine analytical polygonal gradient with optional TF.js distance-entropy gradient
+    tf.tidy(() => {
+      let totalGradTensor = tf.tensor2d(new Float32Array(polyRes.grad), [n, 3]);
+      let entropyValBefore = 0;
+
+      if (hasEntropy) {
+        const { value, grads } = tf.variableGrads(() => {
+          return computeEntropyLoss(
+            state.points,
+            state.params.entropyWeight,
+            state.params.entropyTau
+          ).entropyLoss;
+        });
+        entropyValBefore = value.dataSync()[0];
+        if (grads[state.points.name]) {
+          totalGradTensor = tf.add(totalGradTensor, grads[state.points.name]);
+        }
+      }
+
+      const gradsMap = { [state.points.name]: totalGradTensor };
+
+      // Fast scalar loss evaluator for L-BFGS / QQN line search
+      const lineSearchLossFn = () => {
+        const c = state.points.dataSync();
+        let val = computePolygonalEnergy(c, state.params, false).totalLoss;
+        if (hasEntropy) {
+          val += tf.tidy(() =>
+            computeEntropyLoss(
+              state.points,
+              state.params.entropyWeight,
+              state.params.entropyTau
+            ).entropyLoss.dataSync()[0]
+          );
+        }
+        return val;
+      };
+
+      const stepOptions = {
+        maxSafeStepFn: state.params.preventCrossings ? computeMaxSafeStep : null,
+        currentLoss: polyRes.totalLoss + entropyValBefore,
+      };
+
+      state.optimizer.applyGradients(gradsMap, lineSearchLossFn, stepOptions);
+      if (state.optimizer.lastStepClamped) {
+        state.metrics.ccdClamps++;
+      }
+    });
+
+    // Post-step metrics on updated polygonal state
+    const updatedCoords = state.points.dataSync();
+    const post = computePolygonalEnergy(updatedCoords, state.params, false);
+    state.metrics.edgeLoss = post.edgeLoss;
+    state.metrics.bendLoss = post.bendLoss;
+    state.metrics.repulsionLoss = post.barrierLoss;
+
+    let totalVal = post.totalLoss;
+    if (hasEntropy) {
+      tf.tidy(() => {
+        const { entropyLoss, entropy } = computeEntropyLoss(
+          state.points,
+          state.params.entropyWeight,
+          state.params.entropyTau
+        );
+        state.metrics.entropyLoss = entropyLoss.dataSync()[0];
+        state.metrics.entropy = entropy.dataSync()[0];
+        totalVal += state.metrics.entropyLoss;
+      });
+    } else if (n <= 256 && state.step % 5 === 0) {
+      tf.tidy(() => {
+        const { entropy } = computeEntropyLoss(state.points, 0, state.params.entropyTau);
+        state.metrics.entropy = entropy.dataSync()[0];
+        state.metrics.entropyLoss = 0;
+      });
+    } else {
+      state.metrics.entropyLoss = 0;
+    }
+
+    state.metrics.totalLoss = totalVal;
+    state.step++;
+    updateDistanceMatrix();
+    return;
+  }
+
+  // Legacy 'spline-hybrid' mode
   tf.tidy(() => {
     const lossFunction = () => {
       const edgeLoss = computeEdgeLoss(
@@ -946,7 +1094,7 @@ function trainStep() {
         state.params.repulsionCutoff
       );
       let total = tf.add(edgeLoss, repulsionLoss);
-      if (state.params.entropyWeight > 0) {
+      if (state.params.entropyWeight !== 0) {
         const { entropyLoss } = computeEntropyLoss(
           state.points,
           state.params.entropyWeight,
@@ -957,7 +1105,7 @@ function trainStep() {
       return total;
     };
 
-    const { value, grads } = state.optimizer.computeGradients(lossFunction);
+    const { grads } = state.optimizer.computeGradients(lossFunction);
     state.optimizer.applyGradients(grads, lossFunction);
   });
 
@@ -982,9 +1130,10 @@ function trainStep() {
     );
     const total = tf.add(edgeLoss, repulsionLoss);
     state.metrics.edgeLoss = edgeLoss.dataSync()[0];
+    state.metrics.bendLoss = 0;
     state.metrics.repulsionLoss = repulsionLoss.dataSync()[0];
     let totalVal = total.dataSync()[0];
-    if (state.params.entropyWeight > 0) {
+    if (state.params.entropyWeight !== 0) {
       const { entropyLoss, entropy } = computeEntropyLoss(
         state.points,
         state.params.entropyWeight,
@@ -1008,20 +1157,32 @@ function trainStep() {
 }
 
 /**
- * Update distance matrix for visualization
+ * Update distance matrix for visualization (downsamples to <= 256 for high-N responsiveness)
  */
 function updateDistanceMatrix() {
   if (!state.points) return;
 
   tf.tidy(() => {
     const n = state.params.n;
+    const MAX_MATRIX_N = 256;
+    let matrixPoints = state.points;
+    let m = n;
 
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < n; j++) {}
+    if (n > MAX_MATRIX_N) {
+      const idx = [];
+      for (let k = 0; k < MAX_MATRIX_N; k++) {
+        idx.push(Math.floor((k * n) / MAX_MATRIX_N));
+      }
+      matrixPoints = tf.gather(state.points, tf.tensor1d(idx, 'int32'));
+      m = MAX_MATRIX_N;
     }
+    state.matrixSize = m;
+
+    // Compute exact discrete Gauss writhe (on subsampled curve when N > 256 for speed)
+    state.metrics.writhe = computeDiscreteWrithe(matrixPoints.dataSync());
 
     if (state.params.metricMode.startsWith('minkowski')) {
-      const [dr, dt, tDiff] = computeMinkowskiComponents(state.points);
+      const [dr, dt, tDiff] = computeMinkowskiComponents(matrixPoints);
       const drData = dr.dataSync();
       const dtData = dt.dataSync();
       const tDiffData = tDiff.dataSync();
@@ -1034,9 +1195,8 @@ function updateDistanceMatrix() {
       state.metrics.minDist = 0;
       state.metrics.avgDist = 0;
     } else {
-      const distMatrix = computeDistanceMatrix(state.points);
+      const distMatrix = computeDistanceMatrix(matrixPoints);
       const data = distMatrix.dataSync();
-      const n = state.params.n;
 
       state.distanceMatrix = new Float32Array(data);
 
@@ -1045,10 +1205,10 @@ function updateDistanceMatrix() {
         max = -Infinity,
         sum = 0,
         count = 0;
-      for (let i = 0; i < n; i++) {
-        for (let j = 0; j < n; j++) {
+      for (let i = 0; i < m; i++) {
+        for (let j = 0; j < m; j++) {
           if (i !== j) {
-            const d = data[i * n + j];
+            const d = data[i * m + j];
             if (d < min) min = d;
             if (d > max) max = d;
             sum += d;
@@ -1430,6 +1590,34 @@ function drawKnot() {
   });
 }
 
+function distanceToRGB(d, minD, maxD) {
+  const t = Math.max(0, Math.min(1, (d - minD) / (maxD - minD + 0.001)));
+  return [
+    Math.floor(255 * (0.267 + t * (0.993 - 0.267))),
+    Math.floor(255 * (0.004 + t * 0.5 * (1 - t) * 4 + t * 0.906)),
+    Math.floor(255 * (0.329 + (1 - t) * 0.5)),
+  ];
+}
+
+function minkowskiToRGB(dr, dt, tDiff) {
+  const diff = dr - dt;
+  const sum = dr + dt + 0.001;
+  const intensity = Math.min(1, sum * 0.8);
+  const light = Math.exp(-diff * diff * 20);
+  const isTimelike = 1 / (1 + Math.exp(10 * diff));
+  const isSpacelike = 1 / (1 + Math.exp(-10 * diff));
+  const isFuture = 1 / (1 + Math.exp(-10 * tDiff));
+  const isPast = 1 - isFuture;
+
+  const r = Math.min(255, Math.floor(255 * (isTimelike * isFuture + light * 0.5) * intensity));
+  const g = Math.min(255, Math.floor(255 * (isSpacelike * 0.8 + light * 0.5) * intensity));
+  const b = Math.min(
+    255,
+    Math.floor(255 * (isTimelike * isPast + isSpacelike * 0.2 + light * 0.5) * intensity)
+  );
+  return [r, g, b];
+}
+
 function drawDistanceMatrix() {
   const w = els.matrixCanvas.width;
   const h = els.matrixCanvas.height;
@@ -1440,55 +1628,73 @@ function drawDistanceMatrix() {
   if (state.params.metricMode === 'euclidean' && !state.distanceMatrix) return;
   if (state.params.metricMode.startsWith('minkowski') && !state.minkowskiData) return;
 
-  const n = state.params.n;
+  const m = state.matrixSize || state.params.n;
   const margin = 40;
   const size = Math.min(w - margin * 2, h - margin * 2);
-  const cellSize = size / n;
+  const cellSize = size / m;
   const offsetX = (w - size) / 2;
   const offsetY = (h - size) / 2;
 
   const minD = state.metrics.minDist;
   const maxD = state.metrics.maxDist;
 
-  // Draw matrix cells
-  for (let i = 0; i < n; i++) {
-    for (let j = 0; j < n; j++) {
-      let color;
-      if (state.params.metricMode.startsWith('minkowski')) {
-        const dr = state.minkowskiData.dr[i * n + j];
-        const dt = state.minkowskiData.dt[i * n + j];
-        const tDiff = state.minkowskiData.tDiff[i * n + j];
-        color = minkowskiToColor(dr, dt, tDiff);
-      } else {
-        const d = state.distanceMatrix[i * n + j];
-        color = distanceToColor(d, minD, maxD);
-      }
+  // Render matrix via offscreen ImageData buffer (fast even at high N)
+  if (!state.matrixOffscreen) {
+    state.matrixOffscreen = document.createElement('canvas');
+  }
+  if (state.matrixOffscreen.width !== m || state.matrixOffscreen.height !== m) {
+    state.matrixOffscreen.width = m;
+    state.matrixOffscreen.height = m;
+  }
+  const offCtx = state.matrixOffscreen.getContext('2d');
+  const imgData = offCtx.createImageData(m, m);
+  const pixels = imgData.data;
+  const isMinkowski = state.params.metricMode.startsWith('minkowski');
 
-      matrixCtx.fillStyle = color;
-      matrixCtx.fillRect(
-        offsetX + j * cellSize,
-        offsetY + i * cellSize,
-        cellSize + 0.5,
-        cellSize + 0.5
-      );
+  for (let i = 0; i < m; i++) {
+    for (let j = 0; j < m; j++) {
+      const idx = i * m + j;
+      let rgb;
+      if (isMinkowski) {
+        rgb = minkowskiToRGB(
+          state.minkowskiData.dr[idx],
+          state.minkowskiData.dt[idx],
+          state.minkowskiData.tDiff[idx]
+        );
+      } else {
+        rgb = distanceToRGB(state.distanceMatrix[idx], minD, maxD);
+      }
+      const p = idx * 4;
+      pixels[p] = rgb[0];
+      pixels[p + 1] = rgb[1];
+      pixels[p + 2] = rgb[2];
+      pixels[p + 3] = 255;
     }
   }
+  offCtx.putImageData(imgData, 0, 0);
+
+  matrixCtx.imageSmoothingEnabled = false;
+  matrixCtx.drawImage(state.matrixOffscreen, offsetX, offsetY, size, size);
+  matrixCtx.imageSmoothingEnabled = true;
+
   // Highlight hovered cell
   if (state.hoveredPair) {
-    const { i, j } = state.hoveredPair;
+    const scaleIdx = m / state.params.n;
+    const mi = Math.floor(state.hoveredPair.i * scaleIdx);
+    const mj = Math.floor(state.hoveredPair.j * scaleIdx);
     // Crosshairs
     matrixCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
     matrixCtx.lineWidth = 1;
     matrixCtx.beginPath();
-    matrixCtx.moveTo(offsetX, offsetY + i * cellSize + cellSize / 2);
-    matrixCtx.lineTo(offsetX + size, offsetY + i * cellSize + cellSize / 2);
-    matrixCtx.moveTo(offsetX + j * cellSize + cellSize / 2, offsetY);
-    matrixCtx.lineTo(offsetX + j * cellSize + cellSize / 2, offsetY + size);
+    matrixCtx.moveTo(offsetX, offsetY + mi * cellSize + cellSize / 2);
+    matrixCtx.lineTo(offsetX + size, offsetY + mi * cellSize + cellSize / 2);
+    matrixCtx.moveTo(offsetX + mj * cellSize + cellSize / 2, offsetY);
+    matrixCtx.lineTo(offsetX + mj * cellSize + cellSize / 2, offsetY + size);
     matrixCtx.stroke();
     // Cell highlight
     matrixCtx.strokeStyle = '#ffffff';
     matrixCtx.lineWidth = 2;
-    matrixCtx.strokeRect(offsetX + j * cellSize, offsetY + i * cellSize, cellSize, cellSize);
+    matrixCtx.strokeRect(offsetX + mj * cellSize, offsetY + mi * cellSize, cellSize, cellSize);
   }
 
   // Draw diagonal line indicator
@@ -1545,6 +1751,7 @@ function updateUI() {
   els.metricRepel.textContent = state.metrics.repulsionLoss.toFixed(5);
   els.metricStep.textContent = state.step;
   if (els.metricEntropy) els.metricEntropy.textContent = state.metrics.entropy.toFixed(4);
+  if (els.metricWrithe) els.metricWrithe.textContent = state.metrics.writhe.toFixed(3);
   els.metricMinDist.textContent = state.metrics.minDist.toFixed(4);
   els.metricMaxDist.textContent = state.metrics.maxDist.toFixed(4);
   els.metricAvgDist.textContent = state.metrics.avgDist.toFixed(4);
@@ -1622,6 +1829,40 @@ function setupEventListeners() {
     initializeKnot();
     updateDistanceMatrix();
   });
+
+  const updateGeometryModeUI = () => {
+    const isPoly = state.params.geometryMode === 'polygonal';
+    if (els.grpBend) els.grpBend.style.display = isPoly ? 'flex' : 'none';
+    if (els.grpCcd) els.grpCcd.style.display = isPoly ? 'flex' : 'none';
+    if (els.mathBlock) {
+      els.mathBlock.innerHTML = isPoly
+        ? `<strong>Polygonal Energy (No Spline):</strong><br />
+          E = E_edge + E_bend + E_barrier<br /><br />
+          E_edge = (k/N) Σ(ℓᵢ − d₀)²<br />
+          E_bend = (k_b/N) Σ 2(1 − tᵢ₋₁·tᵢ)/ℓ̄ᵢ<br />
+          E_barrier = (r/N) Σ b(d(eᵢ,eⱼ)/d̂)<br />
+          b(u) = −(u−1)² ln u &nbsp;(C² IPC barrier)<br />
+          CCD step filter prevents crossings<br /><br />
+          <strong>Entropy-Extremal:</strong><br />
+          L_entropy = −w · H(D)<br />
+          H(D) = −Σₖ pₖ log pₖ`
+        : `<strong>Legacy Spline-Hybrid Loss:</strong><br />
+          L = L_edge + L_repel + Spline Redist.<br /><br />
+          L_edge = (k/N) Σ(|pᵢ − pᵢ₊₁| − d₀)²<br />
+          L_repel = (r/N²) Σ σ(10(r_c²−d²))/(d²+ε)<br /><br />
+          <strong>Entropy-Extremal:</strong><br />
+          L_entropy = −w · H(D)<br />
+          H(D) = −Σₖ pₖ log pₖ`;
+    }
+  };
+  if (els.geometrySelect) {
+    els.geometrySelect.addEventListener('change', (e) => {
+      state.params.geometryMode = e.target.value;
+      state.optimizer = createOptimizer();
+      updateGeometryModeUI();
+    });
+    updateGeometryModeUI();
+  }
   els.metricSelect.addEventListener('change', (e) => {
     state.params.metricMode = e.target.value;
     if (state.params.metricMode.startsWith('minkowski')) {
@@ -1652,8 +1893,16 @@ function setupEventListeners() {
   setupSlider(els.ctrlInput, els.valCtrl, 'controlPoints', (v) => Math.floor(v));
   setupSlider(els.edgeInput, els.valEdge, 'targetEdgeLength');
   setupSlider(els.stiffInput, els.valStiff, 'edgeStiffness');
+  if (els.bendInput && els.valBend) {
+    setupSlider(els.bendInput, els.valBend, 'bendStiffness');
+  }
   setupSlider(els.repelInput, els.valRepel, 'repulsionStrength');
   setupSlider(els.cutoffInput, els.valCutoff, 'repulsionCutoff');
+  if (els.chkCcd) {
+    els.chkCcd.addEventListener('change', (e) => {
+      state.params.preventCrossings = e.target.checked;
+    });
+  }
   setupSlider(els.lrInput, els.valLr, 'lr');
   setupSlider(els.cInput, els.valC, 'c');
   if (els.redistInput && els.valRedist) {

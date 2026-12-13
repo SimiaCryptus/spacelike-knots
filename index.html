@@ -107,10 +107,18 @@
         </div>
 
         <div class="control-group">
+          <label>Geometry Mode</label>
+          <select id="geometry-select">
+            <option value="polygonal" selected>Polygonal (IPC Barrier + CCD)</option>
+            <option value="spline-hybrid">Legacy Spline-Hybrid</option>
+          </select>
+        </div>
+
+        <div class="control-group">
           <label
             >Points (N) <input type="number" class="value-input" id="val-n" value="64" step="1"
           /></label>
-          <input type="range" id="param-n" min="16" max="256" step="1" value="64" />
+          <input type="range" id="param-n" min="16" max="1024" step="1" value="64" />
         </div>
 
         <div class="control-group">
@@ -139,6 +147,14 @@
           <input type="range" id="param-stiff" min="0.1" max="50" step="0.1" value="10.0" />
         </div>
 
+        <div class="control-group" id="grp-bend">
+          <label
+            >Bending Stiffness
+            <input type="number" class="value-input" id="val-bend" value="0.05" step="0.01"
+          /></label>
+          <input type="range" id="param-bend" min="0" max="2.0" step="0.01" value="0.05" />
+        </div>
+
         <div class="control-group">
           <label
             >Repulsion Strength
@@ -153,6 +169,13 @@
             <input type="number" class="value-input" id="val-cutoff" value="0.5" step="0.05"
           /></label>
           <input type="range" id="param-cutoff" min="0.1" max="2.0" step="0.05" value="0.5" />
+        </div>
+
+        <div class="control-group" id="grp-ccd">
+          <label>
+            Prevent Crossings (CCD)
+            <input type="checkbox" id="chk-ccd" checked style="width: auto" />
+          </label>
         </div>
 
         <div class="panel-header">Optimization</div>
@@ -236,16 +259,17 @@
           </div>
         </div>
 
-        <div class="math-block">
-          <strong>Loss Function:</strong><br />
-          L = L_edge + L_repel<br /><br />
-          L_edge = k Σ(|pᵢ - pᵢ₊₁| - d₀)²<br />
-          L_repel = r Σᵢ≠ⱼ±₁ 1/(|pᵢ - pⱼ|² + ε)<br /><br />
+        <div class="math-block" id="math-block">
+          <strong>Polygonal Energy (No Spline):</strong><br />
+          E = E_edge + E_bend + E_barrier<br /><br />
+          E_edge = (k/N) Σ(ℓᵢ − d₀)²<br />
+          E_bend = (k_b/N) Σ 2(1 − tᵢ₋₁·tᵢ)/ℓ̄ᵢ<br />
+          E_barrier = (r/N) Σ b(d(eᵢ,eⱼ)/d̂)<br />
+          b(u) = −(u−1)² ln u &nbsp;(C² IPC barrier)<br />
+          CCD step filter prevents crossings<br /><br />
           <strong>Entropy-Extremal:</strong><br />
           L_entropy = −w · H(D)<br />
-          H(D) = −Σₖ pₖ log pₖ<br />
-          pₖ = soft-histogram of {|pᵢ−pⱼ|}<br />
-          Maximizes distance diversity (Erdős reframing)
+          H(D) = −Σₖ pₖ log pₖ
         </div>
       </aside>
 
@@ -273,6 +297,10 @@
             <span class="metric-value" id="metric-entropy" style="color: var(--accent-secondary)"
               >--</span
             >
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Writhe</span>
+            <span class="metric-value" id="metric-writhe">--</span>
           </div>
           <div class="metric-card">
             <span class="metric-label">Step</span>
