@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "slug": "03-causal-radar-and-lab",
+  "title": "Episode 3 — Split Lab, Causal Radar & Classic Mode",
+  "projectName": "Knot Coaster",
+  "generatedAt": "2026-12-13T22:37:36.951Z",
+  "theme": "mainMenu",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 4
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "elevenlabs",
+    "ttsVoice": "eVbXsk380msCd98VvvmQ",
+    "ttsModel": "eleven_v4",
+    "durationSec": 74.4,
+    "cueCount": 6
+  },
+  "timelineRelPath": "timeline.json",
+  "sections": [
+    {
+      "title": "Episode 3: Split Lab with live Minkowski Causal Matrix, click-to-jump, ground gizmo, and Classic Mode",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "Split Lab pairs the 3D roller coaster with the live Minkowski Causal Matrix and green train crosshair.",
+          "imageRelPath": "screenshots/01-split-lab-causal-matrix.png",
+          "alt": "Split Lab pairs the 3D roller coaster with the live Minkowski Causal Matrix and green train crosshair."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Clicking a crossing cell teleports the train while Ride POV lets you plunge straight through the overpass.",
+          "imageRelPath": "screenshots/02-split-lab-ride-pov.png",
+          "alt": "Clicking a crossing cell teleports the train while Ride POV lets you plunge straight through the overpass."
+        },
+        {
+          "kind": "screenshot",
+          "text": "The Ground & Tunnel panel provides a direct 3D normal/origin gizmo and live elevation profile scrubber.",
+          "imageRelPath": "screenshots/03-ground-tunnel-gizmo.png",
+          "alt": "The Ground & Tunnel panel provides a direct 3D normal/origin gizmo and live elevation profile scrubber."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Classic Mode restores the original 3-column Knot Topology Lab layout with full optimizer and STL export controls.",
+          "imageRelPath": "screenshots/04-classic-lab-mode.png",
+          "alt": "Classic Mode restores the original 3-column Knot Topology Lab layout with full optimizer and STL export controls."
+        }
+      ],
+      "durationMs": 74010
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "slug": "02-lightcone-alignment",
+  "title": "Episode 2 — Lightcone Alignment & Gravity Compass",
+  "projectName": "Knot Coaster",
+  "generatedAt": "2026-12-13T22:35:56.358Z",
+  "theme": "mainMenu",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 5
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "elevenlabs",
+    "ttsVoice": "eVbXsk380msCd98VvvmQ",
+    "ttsModel": "eleven_v4",
+    "durationSec": 79.16,
+    "cueCount": 7
+  },
+  "timelineRelPath": "timeline.json",
+  "sections": [
+    {
+      "title": "Episode 2: Lightcone alignment objectives, spherical compass drag, and tunnel cuts",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "Max Timelike alignment stands the knot tall along gravity for dramatic vertical drops.",
+          "imageRelPath": "screenshots/01-align-max-timelike.png",
+          "alt": "Max Timelike alignment stands the knot tall along gravity for dramatic vertical drops."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Max Spacelike alignment flattens the knot into a wide horizontal twister.",
+          "imageRelPath": "screenshots/02-align-max-spacelike.png",
+          "alt": "Max Spacelike alignment flattens the knot into a wide horizontal twister."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Max Headchoppers maximizes vertical overpass crossings, highlighted with magenta causal arcs.",
+          "imageRelPath": "screenshots/03-align-headchoppers.png",
+          "alt": "Max Headchoppers maximizes vertical overpass crossings, highlighted with magenta causal arcs."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Dragging across the Spherical Alignment Compass smoothly tilts gravity and updates tunnels live.",
+          "imageRelPath": "screenshots/04-spherical-compass-drag.png",
+          "alt": "Dragging across the Spherical Alignment Compass smoothly tilts gravity and updates tunnels live."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Deep Caverns slices the ground plane high through the knot to create long illuminated underground tunnels.",
+          "imageRelPath": "screenshots/05-deep-caverns-cut.png",
+          "alt": "Deep Caverns slices the ground plane high through the knot to create long illuminated underground tunnels."
+        }
+      ],
+      "durationMs": 78848
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+1
+00:00:09,545 --> 00:00:19,945
+In Knot Coaster, gravity points along the Minkowski time axis. Changing which direction is up transforms the exact same knot into completely different roller coasters.
+
+2
+00:00:20,404 --> 00:00:28,244
+Choosing Max Timelike stretches the knot vertically along gravity, turning it into a towering dive coaster with steep plunges.
+
+3
+00:00:29,106 --> 00:00:35,586
+Switching to Max Spacelike flattens the track horizontally into a wide, sweeping banked twister.
+
+4
+00:00:36,504 --> 00:00:44,664
+Max Headchoppers searches the sphere for orientations that stack track strands directly overhead, maximizing thrilling near-misses.
+
+5
+00:00:45,608 --> 00:00:54,968
+You can also drag directly across the Spherical Alignment Compass heatmap to tilt gravity smoothly in real time and watch tunnels carve themselves live.
+
+6
+00:00:56,245 --> 00:01:04,725
+Adjust the lightcone slope slider to tune steepness, or slice the ground plane into Deep Caverns for dramatic subterranean runs.
+
+7
+00:01:05,626 --> 00:01:14,426
+Every tilt immediately updates the Ride Rating card. Next, we open Split Lab to watch the live Minkowski Causal Matrix track the train.
+

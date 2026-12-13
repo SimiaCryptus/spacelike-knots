@@ -1,12 +1,36 @@
 {
   "id": "spacelike-knots",
-  "title": "Spacelike Knots",
-  "pitch": "A knot equipped with a Minkowski metric, turning crossings into causal inversions. The distance matrix becomes a causal diagram: timelike, spacelike, and null separations color-coded across the whole knot.",
-  "category": "lab",
+  "title": "Knot Coaster",
+  "tags": [
+    "3D & Voxel",
+    "Creative & Sandbox",
+    "Educational"
+  ],
+  "category": "game",
   "href": "index.html",
-  "readme": "README.md",
-  "video": "/videos/Spacelike_Knots.mp4",
+  "readme": "COGNOTIK.md",
+  "screenshots": [
+    "demo/series/01-ride-and-tracks/screenshots/01-ride-pov-trefoil.png",
+    "demo/series/01-ride-and-tracks/screenshots/03-orbit-sculpture.png",
+    "demo/series/02-lightcone-alignment/screenshots/03-align-headchoppers.png",
+    "demo/series/02-lightcone-alignment/screenshots/05-deep-caverns-cut.png",
+    "demo/series/03-causal-radar-and-lab/screenshots/01-split-lab-causal-matrix.png",
+    "demo/series/03-causal-radar-and-lab/screenshots/04-classic-lab-mode.png"
+  ],
   "order": 4,
-  "section": "featured",
-  "icon": "SK"
+  "section": "games",
+  "icon": "KC",
+  "launchLabel": "Open Knot Coaster",
+  "pitch": "Sculpt 3D knotted roller coasters, tilt gravity to carve underground tunnels and overhead near-misses, and hop into the front seat in 3D or VR.",
+  "xr": {
+    "tier": "native-xr",
+    "modes": [
+      "immersive-vr"
+    ],
+    "inputs": [
+      "controllers",
+      "gaze-pinch"
+    ],
+    "comfort": "moderate"
+  }
 }

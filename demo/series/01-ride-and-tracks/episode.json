@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "slug": "01-ride-and-tracks",
+  "title": "Episode 1 — Front-Seat Ride & Curated Tracks",
+  "projectName": "Knot Coaster",
+  "generatedAt": "2026-12-13T22:34:12.637Z",
+  "theme": "mainMenu",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 6
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "elevenlabs",
+    "ttsVoice": "eVbXsk380msCd98VvvmQ",
+    "ttsModel": "eleven_v4",
+    "durationSec": 84.48,
+    "cueCount": 7
+  },
+  "timelineRelPath": "timeline.json",
+  "sections": [
+    {
+      "title": "Episode 1: Front-seat POV ride, camera modes, rail color heatmaps, and curated presets",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "Knot Coaster launches directly in Ride POV on the pre-relaxed Subterranean Trefoil with live speed, G-force, and zone telemetry.",
+          "imageRelPath": "screenshots/01-ride-pov-trefoil.png",
+          "alt": "Knot Coaster launches directly in Ride POV on the pre-relaxed Subterranean Trefoil with live speed, G-force, and zone telemetry."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Chase camera follows behind the articulated three-car train as it banks through curves and tunnels.",
+          "imageRelPath": "screenshots/02-chase-camera.png",
+          "alt": "Chase camera follows behind the articulated three-car train as it banks through curves and tunnels."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Orbit view reveals the full knotted track, support pillars, translucent ground cut, and glowing underground tunnels.",
+          "imageRelPath": "screenshots/03-orbit-sculpture.png",
+          "alt": "Orbit view reveals the full knotted track, support pillars, translucent ground cut, and glowing underground tunnels."
+        },
+        {
+          "kind": "screenshot",
+          "text": "G-Force Heat coloring highlights blue airtime crests, green cruising arcs, and orange-red high-G valleys.",
+          "imageRelPath": "screenshots/04-gforce-rail-coloring.png",
+          "alt": "G-Force Heat coloring highlights blue airtime crests, green cruising arcs, and orange-red high-G valleys."
+        },
+        {
+          "kind": "screenshot",
+          "text": "The Cinquefoil Hypercoaster preset combines a closed (2,5) torus knot with tangent-null steep plunges.",
+          "imageRelPath": "screenshots/05-cinquefoil-hypercoaster.png",
+          "alt": "The Cinquefoil Hypercoaster preset combines a closed (2,5) torus knot with tangent-null steep plunges."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Flyby camera frames the passing train from a trackside vantage near an overpass or tunnel portal.",
+          "imageRelPath": "screenshots/06-flyby-camera.png",
+          "alt": "Flyby camera frames the passing train from a trackside vantage near an overpass or tunnel portal."
+        }
+      ],
+      "durationMs": 84850
+    }
+  ]
+}

@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 1,
+  "slug": "01-ride-and-tracks",
+  "title": "Episode 1 — Front-Seat Ride & Curated Tracks",
+  "projectName": "Knot Coaster",
+  "generatedAt": "2026-12-13T22:34:12.635Z",
+  "clockOriginEpochMs": 1797201158670,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "durationMs": 84480,
+    "rawVideoDurationMs": 83960
+  },
+  "segments": {
+    "introSplash": {
+      "startMs": 11,
+      "endMs": 2531,
+      "durationMs": 2520,
+      "label": "Front-Seat Ride & Curated Tracks"
+    },
+    "gameplay": {
+      "startMs": 2531,
+      "endMs": 80830,
+      "durationMs": 78299,
+      "label": "gameplay"
+    },
+    "outroSplash": {
+      "startMs": 80830,
+      "endMs": 84730,
+      "durationMs": 3900,
+      "label": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim"
+    },
+    "sections": [
+      {
+        "title": "Episode 1: Front-seat POV ride, camera modes, rail color heatmaps, and curated presets",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 84732,
+        "durationMs": 84850
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "splash_intro",
+      "label": "Front-Seat Ride & Curated Tracks",
+      "startMs": 11,
+      "endMs": 2531,
+      "box": {
+        "x": 168.4,
+        "y": 313.7,
+        "width": 1103.2,
+        "height": 408.5,
+        "normX": 0.1169,
+        "normY": 0.3137,
+        "normWidth": 0.7661,
+        "normHeight": 0.4085
+      },
+      "data": {
+        "badge": "Episode 1",
+        "title": "Front-Seat Ride & Curated Tracks",
+        "subtitle": "Hop straight into Ride POV, switch camera views, color rails by lightcone or G-force, and try curated knotted coasters.",
+        "commands": [
+          "Ride POV",
+          "Chase / Orbit / Flyby",
+          "G-Force Heat",
+          "Curated Presets"
+        ],
+        "theme": "system"
+      },
+      "id": 1,
+      "durationMs": 2520
+    },
+    {
+      "kind": "narration",
+      "label": "cue-1",
+      "startMs": 9169,
+      "endMs": 18289,
+      "durationMs": 9120,
+      "data": {
+        "cueIndex": 1,
+        "text": "Welcome to Knot Coaster. Every track opens straight in the front seat of a moving steel roller coaster sculpted from a closed three-dimensional knot.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 2
+    },
+    {
+      "kind": "screenshot",
+      "label": "ride-pov-trefoil",
+      "startMs": 18757,
+      "endMs": 19324,
+      "data": {
+        "slug": "ride-pov-trefoil",
+        "narrative": "Knot Coaster launches directly in Ride POV on the pre-relaxed Subterranean Trefoil with live speed, G-force, and zone telemetry.",
+        "imageRelPath": "screenshots/01-ride-pov-trefoil.png",
+        "index": 1
+      },
+      "id": 3,
+      "durationMs": 567
+    },
+    {
+      "kind": "narration",
+      "label": "cue-2",
+      "startMs": 19324,
+      "endMs": 26844,
+      "durationMs": 7520,
+      "data": {
+        "cueIndex": 2,
+        "text": "Switch to Chase camera to watch the three-car train bank smoothly through curves and plunge into glowing underground tunnels.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 4
+    },
+    {
+      "kind": "click",
+      "label": "btn-coaster-chase",
+      "startMs": 20790,
+      "endMs": 21898,
+      "point": {
+        "x": 503.4,
+        "y": 105.4,
+        "normX": 0.3496,
+        "normY": 0.1054
+      },
+      "box": {
+        "x": 478,
+        "y": 91.8,
+        "width": 50.8,
+        "height": 27.2,
+        "normX": 0.3319,
+        "normY": 0.0918,
+        "normWidth": 0.0353,
+        "normHeight": 0.0272
+      },
+      "target": {
+        "tag": "button",
+        "id": "btn-coaster-chase",
+        "className": "btn-secondary coaster-sm-btn",
+        "text": "CHASE"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 19324
+      },
+      "id": 5,
+      "durationMs": 1108
+    },
+    {
+      "kind": "screenshot",
+      "label": "chase-camera",
+      "startMs": 27313,
+      "endMs": 27679,
+      "data": {
+        "slug": "chase-camera",
+        "narrative": "Chase camera follows behind the articulated three-car train as it banks through curves and tunnels.",
+        "imageRelPath": "screenshots/02-chase-camera.png",
+        "index": 2
+      },
+      "id": 6,
+      "durationMs": 366
+    },
+    {
+      "kind": "narration",
+      "label": "cue-3",
+      "startMs": 27679,
+      "endMs": 35679,
+      "durationMs": 8000,
+      "data": {
+        "cueIndex": 3,
+        "text": "In Orbit view, the entire knotted sculpture, its support pillars, and its subterranean tunnel portals come into view at once.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 7
+    },
+    {
+      "kind": "click",
+      "label": "btn-coaster-orbit",
+      "startMs": 28914,
+      "endMs": 29789,
+      "point": {
+        "x": 558.9,
+        "y": 105.4,
+        "normX": 0.3882,
+        "normY": 0.1054
+      },
+      "box": {
+        "x": 533.6,
+        "y": 91.8,
+        "width": 50.8,
+        "height": 27.2,
+        "normX": 0.3705,
+        "normY": 0.0918,
+        "normWidth": 0.0353,
+        "normHeight": 0.0272
+      },
+      "target": {
+        "tag": "button",
+        "id": "btn-coaster-orbit",
+        "className": "btn-secondary coaster-sm-btn",
+        "text": "ORBIT"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 27679
+      },
+      "id": 8,
+      "durationMs": 875
+    },
+    {
+      "kind": "screenshot",
+      "label": "orbit-sculpture",
+      "startMs": 36142,
+      "endMs": 36499,
+      "data": {
+        "slug": "orbit-sculpture",
+        "narrative": "Orbit view reveals the full knotted track, support pillars, translucent ground cut, and glowing underground tunnels.",
+        "imageRelPath": "screenshots/03-orbit-sculpture.png",
+        "index": 3
+      },
+      "id": 9,
+      "durationMs": 357
+    },
+    {
+      "kind": "narration",
+      "label": "cue-4",
+      "startMs": 36499,
+      "endMs": 49859,
+      "durationMs": 13360,
+      "data": {
+        "cueIndex": 4,
+        "text": "Rails default to Lightcone Zone coloring: crimson for steep timelike drops, gold for forty-five-degree null plunges, and emerald for sweeping spacelike turns. You can also color by G-force or speed.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 10
+    },
+    {
+      "kind": "select",
+      "label": "coaster-color-select",
+      "startMs": 36499,
+      "endMs": 38194,
+      "point": {
+        "x": 198,
+        "y": 788.6,
+        "normX": 0.1375,
+        "normY": 0.7886
+      },
+      "box": {
+        "x": 23,
+        "y": 771.1,
+        "width": 349.9,
+        "height": 35,
+        "normX": 0.016,
+        "normY": 0.7711,
+        "normWidth": 0.243,
+        "normHeight": 0.035
+      },
+      "target": {
+        "tag": "select",
+        "id": "coaster-color-select",
+        "text": "Lightcone Zone (Timelike / Null / Spacelike) G-Force Heat (Airtime → High-G) Spe"
+      },
+      "data": {
+        "value": "gforce"
+      },
+      "id": 11,
+      "durationMs": 1695
+    },
+    {
+      "kind": "screenshot",
+      "label": "gforce-rail-coloring",
+      "startMs": 50330,
+      "endMs": 50658,
+      "data": {
+        "slug": "gforce-rail-coloring",
+        "narrative": "G-Force Heat coloring highlights blue airtime crests, green cruising arcs, and orange-red high-G valleys.",
+        "imageRelPath": "screenshots/04-gforce-rail-coloring.png",
+        "index": 4
+      },
+      "id": 12,
+      "durationMs": 328
+    },
+    {
+      "kind": "narration",
+      "label": "cue-5",
+      "startMs": 50658,
+      "endMs": 59618,
+      "durationMs": 8960,
+      "data": {
+        "cueIndex": 5,
+        "text": "Try any curated track preset with one click—like the Figure-Eight Headchopper, packed with overhead near-misses, or the Cinquefoil Hypercoaster.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 13
+    },
+    {
+      "kind": "click",
+      "label": "FIGURE-8 HEADCHOPPER",
+      "startMs": 51808,
+      "endMs": 57811,
+      "point": {
+        "x": 286.9,
+        "y": 151.6,
+        "normX": 0.1992,
+        "normY": 0.1516
+      },
+      "box": {
+        "x": 200.8,
+        "y": 138,
+        "width": 172.2,
+        "height": 27.2,
+        "normX": 0.1394,
+        "normY": 0.138,
+        "normWidth": 0.1196,
+        "normHeight": 0.0272
+      },
+      "target": {
+        "tag": "button",
+        "className": "btn-secondary coaster-sm-btn",
+        "text": "FIGURE-8 HEADCHOPPER"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 50658
+      },
+      "id": 14,
+      "durationMs": 6003
+    },
+    {
+      "kind": "click",
+      "label": "CINQUEFOIL HYPER",
+      "startMs": 59954,
+      "endMs": 62507,
+      "point": {
+        "x": 109.1,
+        "y": 184.4,
+        "normX": 0.0758,
+        "normY": 0.1844
+      },
+      "box": {
+        "x": 23,
+        "y": 170.8,
+        "width": 172.2,
+        "height": 27.2,
+        "normX": 0.016,
+        "normY": 0.1708,
+        "normWidth": 0.1196,
+        "normHeight": 0.0272
+      },
+      "target": {
+        "tag": "button",
+        "className": "btn-secondary coaster-sm-btn",
+        "text": "CINQUEFOIL HYPER"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 58718
+      },
+      "id": 15,
+      "durationMs": 2553
+    },
+    {
+      "kind": "screenshot",
+      "label": "cinquefoil-hypercoaster",
+      "startMs": 63420,
+      "endMs": 63835,
+      "data": {
+        "slug": "cinquefoil-hypercoaster",
+        "narrative": "The Cinquefoil Hypercoaster preset combines a closed (2,5) torus knot with tangent-null steep plunges.",
+        "imageRelPath": "screenshots/05-cinquefoil-hypercoaster.png",
+        "index": 5
+      },
+      "id": 16,
+      "durationMs": 415
+    },
+    {
+      "kind": "narration",
+      "label": "cue-6",
+      "startMs": 63835,
+      "endMs": 70955,
+      "durationMs": 7120,
+      "data": {
+        "cueIndex": 6,
+        "text": "Switch to Flyby camera for a dramatic trackside angle watching the train roar through an overpass or tunnel portal.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 17
+    },
+    {
+      "kind": "click",
+      "label": "btn-coaster-flyby",
+      "startMs": 65024,
+      "endMs": 65737,
+      "point": {
+        "x": 614.5,
+        "y": 105.4,
+        "normX": 0.4267,
+        "normY": 0.1054
+      },
+      "box": {
+        "x": 589.1,
+        "y": 91.8,
+        "width": 50.8,
+        "height": 27.2,
+        "normX": 0.4091,
+        "normY": 0.0918,
+        "normWidth": 0.0353,
+        "normHeight": 0.0272
+      },
+      "target": {
+        "tag": "button",
+        "id": "btn-coaster-flyby",
+        "className": "btn-secondary coaster-sm-btn",
+        "text": "FLYBY"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 63835
+      },
+      "id": 18,
+      "durationMs": 713
+    },
+    {
+      "kind": "screenshot",
+      "label": "flyby-camera",
+      "startMs": 71424,
+      "endMs": 71800,
+      "data": {
+        "slug": "flyby-camera",
+        "narrative": "Flyby camera frames the passing train from a trackside vantage near an overpass or tunnel portal.",
+        "imageRelPath": "screenshots/06-flyby-camera.png",
+        "index": 6
+      },
+      "id": 19,
+      "durationMs": 376
+    },
+    {
+      "kind": "narration",
+      "label": "cue-7",
+      "startMs": 71800,
+      "endMs": 80360,
+      "durationMs": 8560,
+      "data": {
+        "cueIndex": 7,
+        "text": "Next, we explore the Lightcone Alignment Lab and Spherical Gravity Compass to discover how tilting gravity transforms a knot's ride feel.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 20
+    },
+    {
+      "kind": "splash_outro",
+      "label": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim",
+      "startMs": 80830,
+      "endMs": 84730,
+      "box": {
+        "x": 168.4,
+        "y": 191.4,
+        "width": 1103.2,
+        "height": 653.2,
+        "normX": 0.1169,
+        "normY": 0.1914,
+        "normWidth": 0.7661,
+        "normHeight": 0.6532
+      },
+      "data": {
+        "heading": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim",
+        "repoUrl": "https://games.cognotik.com/games/spacelike-knots/index.html",
+        "installCmd": "npx http-server -p 8080",
+        "theme": "newGame",
+        "qrBox": {
+          "x": 945.6,
+          "y": 377.6,
+          "width": 254.1,
+          "height": 280.7,
+          "normX": 0.6566,
+          "normY": 0.3776,
+          "normWidth": 0.1765,
+          "normHeight": 0.2807
+        }
+      },
+      "id": 21,
+      "durationMs": 3900
+    }
+  ]
+}

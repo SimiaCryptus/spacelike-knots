@@ -1,0 +1,443 @@
+{
+  "schemaVersion": 1,
+  "slug": "02-lightcone-alignment",
+  "title": "Episode 2 — Lightcone Alignment & Gravity Compass",
+  "projectName": "Knot Coaster",
+  "generatedAt": "2026-12-13T22:35:56.356Z",
+  "clockOriginEpochMs": 1797201269551,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "durationMs": 79160,
+    "rawVideoDurationMs": 78640
+  },
+  "segments": {
+    "introSplash": {
+      "startMs": 3,
+      "endMs": 2495,
+      "durationMs": 2492,
+      "label": "Lightcone Alignment & Gravity Compass"
+    },
+    "gameplay": {
+      "startMs": 2495,
+      "endMs": 74888,
+      "durationMs": 72393,
+      "label": "gameplay"
+    },
+    "outroSplash": {
+      "startMs": 74888,
+      "endMs": 78776,
+      "durationMs": 3888,
+      "label": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim"
+    },
+    "sections": [
+      {
+        "title": "Episode 2: Lightcone alignment objectives, spherical compass drag, and tunnel cuts",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 78777,
+        "durationMs": 78848
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "splash_intro",
+      "label": "Lightcone Alignment & Gravity Compass",
+      "startMs": 3,
+      "endMs": 2495,
+      "box": {
+        "x": 165.1,
+        "y": 274.5,
+        "width": 1109.7,
+        "height": 473.1,
+        "normX": 0.1147,
+        "normY": 0.2745,
+        "normWidth": 0.7706,
+        "normHeight": 0.4731
+      },
+      "data": {
+        "badge": "Episode 2",
+        "title": "Lightcone Alignment & Gravity Compass",
+        "subtitle": "Compare Timelike, Spacelike, Headchopper, and Airtime orientations and drag the spherical heatmap to tilt gravity live.",
+        "commands": [
+          "Max Timelike",
+          "Max Spacelike",
+          "Headchoppers",
+          "Gravity Compass"
+        ],
+        "theme": "system"
+      },
+      "id": 1,
+      "durationMs": 2492
+    },
+    {
+      "kind": "narration",
+      "label": "cue-1",
+      "startMs": 9545,
+      "endMs": 19945,
+      "durationMs": 10400,
+      "data": {
+        "cueIndex": 1,
+        "text": "In Knot Coaster, gravity points along the Minkowski time axis. Changing which direction is up transforms the exact same knot into completely different roller coasters.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 2
+    },
+    {
+      "kind": "narration",
+      "label": "cue-2",
+      "startMs": 20404,
+      "endMs": 28244,
+      "durationMs": 7840,
+      "data": {
+        "cueIndex": 2,
+        "text": "Choosing Max Timelike stretches the knot vertically along gravity, turning it into a towering dive coaster with steep plunges.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 3
+    },
+    {
+      "kind": "select",
+      "label": "align-method-select",
+      "startMs": 20405,
+      "endMs": 23383,
+      "point": {
+        "x": 198,
+        "y": 380.8,
+        "normX": 0.1375,
+        "normY": 0.3808
+      },
+      "box": {
+        "x": 23,
+        "y": 363.3,
+        "width": 349.9,
+        "height": 35,
+        "normX": 0.016,
+        "normY": 0.3633,
+        "normWidth": 0.243,
+        "normHeight": 0.035
+      },
+      "target": {
+        "tag": "select",
+        "id": "align-method-select",
+        "text": "Lightcone 45° (Pairwise Null) Tangent-Null (Slope-Locked) Max Timelike (Vertical"
+      },
+      "data": {
+        "value": "timelike"
+      },
+      "id": 4,
+      "durationMs": 2978
+    },
+    {
+      "kind": "screenshot",
+      "label": "align-max-timelike",
+      "startMs": 28714,
+      "endMs": 29106,
+      "data": {
+        "slug": "align-max-timelike",
+        "narrative": "Max Timelike alignment stands the knot tall along gravity for dramatic vertical drops.",
+        "imageRelPath": "screenshots/01-align-max-timelike.png",
+        "index": 1
+      },
+      "id": 5,
+      "durationMs": 392
+    },
+    {
+      "kind": "narration",
+      "label": "cue-3",
+      "startMs": 29106,
+      "endMs": 35586,
+      "durationMs": 6480,
+      "data": {
+        "cueIndex": 3,
+        "text": "Switching to Max Spacelike flattens the track horizontally into a wide, sweeping banked twister.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 6
+    },
+    {
+      "kind": "select",
+      "label": "align-method-select",
+      "startMs": 29106,
+      "endMs": 30852,
+      "point": {
+        "x": 198,
+        "y": 380.8,
+        "normX": 0.1375,
+        "normY": 0.3808
+      },
+      "box": {
+        "x": 23,
+        "y": 363.3,
+        "width": 349.9,
+        "height": 35,
+        "normX": 0.016,
+        "normY": 0.3633,
+        "normWidth": 0.243,
+        "normHeight": 0.035
+      },
+      "target": {
+        "tag": "select",
+        "id": "align-method-select",
+        "text": "Lightcone 45° (Pairwise Null) Tangent-Null (Slope-Locked) Max Timelike (Vertical"
+      },
+      "data": {
+        "value": "spacelike"
+      },
+      "id": 7,
+      "durationMs": 1746
+    },
+    {
+      "kind": "screenshot",
+      "label": "align-max-spacelike",
+      "startMs": 36051,
+      "endMs": 36504,
+      "data": {
+        "slug": "align-max-spacelike",
+        "narrative": "Max Spacelike alignment flattens the knot into a wide horizontal twister.",
+        "imageRelPath": "screenshots/02-align-max-spacelike.png",
+        "index": 2
+      },
+      "id": 8,
+      "durationMs": 453
+    },
+    {
+      "kind": "narration",
+      "label": "cue-4",
+      "startMs": 36504,
+      "endMs": 44664,
+      "durationMs": 8160,
+      "data": {
+        "cueIndex": 4,
+        "text": "Max Headchoppers searches the sphere for orientations that stack track strands directly overhead, maximizing thrilling near-misses.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 9
+    },
+    {
+      "kind": "select",
+      "label": "align-method-select",
+      "startMs": 36505,
+      "endMs": 39003,
+      "point": {
+        "x": 198,
+        "y": 380.8,
+        "normX": 0.1375,
+        "normY": 0.3808
+      },
+      "box": {
+        "x": 23,
+        "y": 363.3,
+        "width": 349.9,
+        "height": 35,
+        "normX": 0.016,
+        "normY": 0.3633,
+        "normWidth": 0.243,
+        "normHeight": 0.035
+      },
+      "target": {
+        "tag": "select",
+        "id": "align-method-select",
+        "text": "Lightcone 45° (Pairwise Null) Tangent-Null (Slope-Locked) Max Timelike (Vertical"
+      },
+      "data": {
+        "value": "headchoppers"
+      },
+      "id": 10,
+      "durationMs": 2498
+    },
+    {
+      "kind": "screenshot",
+      "label": "align-headchoppers",
+      "startMs": 45128,
+      "endMs": 45608,
+      "data": {
+        "slug": "align-headchoppers",
+        "narrative": "Max Headchoppers maximizes vertical overpass crossings, highlighted with magenta causal arcs.",
+        "imageRelPath": "screenshots/03-align-headchoppers.png",
+        "index": 3
+      },
+      "id": 11,
+      "durationMs": 480
+    },
+    {
+      "kind": "narration",
+      "label": "cue-5",
+      "startMs": 45608,
+      "endMs": 54968,
+      "durationMs": 9360,
+      "data": {
+        "cueIndex": 5,
+        "text": "You can also drag directly across the Spherical Alignment Compass heatmap to tilt gravity smoothly in real time and watch tunnels carve themselves live.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 12
+    },
+    {
+      "kind": "screenshot",
+      "label": "spherical-compass-drag",
+      "startMs": 55779,
+      "endMs": 56245,
+      "data": {
+        "slug": "spherical-compass-drag",
+        "narrative": "Dragging across the Spherical Alignment Compass smoothly tilts gravity and updates tunnels live.",
+        "imageRelPath": "screenshots/04-spherical-compass-drag.png",
+        "index": 4
+      },
+      "id": 13,
+      "durationMs": 466
+    },
+    {
+      "kind": "narration",
+      "label": "cue-6",
+      "startMs": 56245,
+      "endMs": 64725,
+      "durationMs": 8480,
+      "data": {
+        "cueIndex": 6,
+        "text": "Adjust the lightcone slope slider to tune steepness, or slice the ground plane into Deep Caverns for dramatic subterranean runs.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 14
+    },
+    {
+      "kind": "range",
+      "label": "param-coaster-c",
+      "startMs": 56245,
+      "endMs": 58388,
+      "point": {
+        "x": 198,
+        "y": 530.6,
+        "normX": 0.1375,
+        "normY": 0.5306
+      },
+      "box": {
+        "x": 23,
+        "y": 528.6,
+        "width": 349.9,
+        "height": 4,
+        "normX": 0.016,
+        "normY": 0.5286,
+        "normWidth": 0.243,
+        "normHeight": 0.004
+      },
+      "target": {
+        "tag": "input",
+        "id": "param-coaster-c"
+      },
+      "data": {
+        "value": 1.6
+      },
+      "id": 15,
+      "durationMs": 2143
+    },
+    {
+      "kind": "click",
+      "label": "btn-cut-deep",
+      "startMs": 59736,
+      "endMs": 60383,
+      "point": {
+        "x": 262.4,
+        "y": 910.7,
+        "normX": 0.1822,
+        "normY": 0.9107
+      },
+      "box": {
+        "x": 215.2,
+        "y": 897.1,
+        "width": 94.4,
+        "height": 27.2,
+        "normX": 0.1494,
+        "normY": 0.8971,
+        "normWidth": 0.0656,
+        "normHeight": 0.0272
+      },
+      "target": {
+        "tag": "button",
+        "id": "btn-cut-deep",
+        "className": "btn-secondary coaster-sm-btn",
+        "text": "DEEP CAVERNS"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 58388
+      },
+      "id": 16,
+      "durationMs": 647
+    },
+    {
+      "kind": "screenshot",
+      "label": "deep-caverns-cut",
+      "startMs": 65197,
+      "endMs": 65626,
+      "data": {
+        "slug": "deep-caverns-cut",
+        "narrative": "Deep Caverns slices the ground plane high through the knot to create long illuminated underground tunnels.",
+        "imageRelPath": "screenshots/05-deep-caverns-cut.png",
+        "index": 5
+      },
+      "id": 17,
+      "durationMs": 429
+    },
+    {
+      "kind": "narration",
+      "label": "cue-7",
+      "startMs": 65626,
+      "endMs": 74426,
+      "durationMs": 8800,
+      "data": {
+        "cueIndex": 7,
+        "text": "Every tilt immediately updates the Ride Rating card. Next, we open Split Lab to watch the live Minkowski Causal Matrix track the train.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 18
+    },
+    {
+      "kind": "splash_outro",
+      "label": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim",
+      "startMs": 74888,
+      "endMs": 78776,
+      "box": {
+        "x": 168.4,
+        "y": 191.4,
+        "width": 1103.2,
+        "height": 653.2,
+        "normX": 0.1169,
+        "normY": 0.1914,
+        "normWidth": 0.7661,
+        "normHeight": 0.6532
+      },
+      "data": {
+        "heading": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim",
+        "repoUrl": "https://games.cognotik.com/games/spacelike-knots/index.html",
+        "installCmd": "npx http-server -p 8080",
+        "theme": "newGame",
+        "qrBox": {
+          "x": 945.6,
+          "y": 377.6,
+          "width": 254.1,
+          "height": 280.7,
+          "normX": 0.6566,
+          "normY": 0.3776,
+          "normWidth": 0.1765,
+          "normHeight": 0.2807
+        }
+      },
+      "id": 19,
+      "durationMs": 3888
+    }
+  ]
+}

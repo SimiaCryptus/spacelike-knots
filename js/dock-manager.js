@@ -10,7 +10,7 @@
  * - Reparents existing DOM panel elements so all event listeners and canvas contexts stay intact
  */
 
-const STORAGE_KEY = 'spacelike-knots-dock-layout-v1';
+const STORAGE_KEY = 'knot-coaster-dock-layout-v2';
 
 let nextStackId = 1;
 function genStackId() {
@@ -164,6 +164,16 @@ export class DockManager {
   resetLayout() {
     this.state = this._createDefaultState();
     this._saveState();
+    this.render();
+  }
+
+  applyLayout(tree, { save = true } = {}) {
+    this.state = {
+      tree: deepClone(tree),
+      floating: {},
+      hidden: [],
+    };
+    if (save) this._saveState();
     this.render();
   }
 

@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 1,
+  "slug": "03-causal-radar-and-lab",
+  "title": "Episode 3 — Split Lab, Causal Radar & Classic Mode",
+  "projectName": "Knot Coaster",
+  "generatedAt": "2026-12-13T22:37:36.949Z",
+  "clockOriginEpochMs": 1797201372881,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "durationMs": 74400,
+    "rawVideoDurationMs": 73880
+  },
+  "segments": {
+    "introSplash": {
+      "startMs": 3,
+      "endMs": 2499,
+      "durationMs": 2496,
+      "label": "Split Lab, Causal Radar & Classic Mode"
+    },
+    "gameplay": {
+      "startMs": 2499,
+      "endMs": 70051,
+      "durationMs": 67552,
+      "label": "gameplay"
+    },
+    "outroSplash": {
+      "startMs": 70051,
+      "endMs": 73943,
+      "durationMs": 3892,
+      "label": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim"
+    },
+    "sections": [
+      {
+        "title": "Episode 3: Split Lab with live Minkowski Causal Matrix, click-to-jump, ground gizmo, and Classic Mode",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 73947,
+        "durationMs": 74010
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "splash_intro",
+      "label": "Split Lab, Causal Radar & Classic Mode",
+      "startMs": 3,
+      "endMs": 2499,
+      "box": {
+        "x": 164.3,
+        "y": 272.2,
+        "width": 1111.5,
+        "height": 473.8,
+        "normX": 0.1141,
+        "normY": 0.2722,
+        "normWidth": 0.7718,
+        "normHeight": 0.4738
+      },
+      "data": {
+        "badge": "Episode 3",
+        "title": "Split Lab, Causal Radar & Classic Mode",
+        "subtitle": "Pair the 3D coaster with the live Minkowski Causal Matrix, click to jump the train, and switch to Classic Lab Mode.",
+        "commands": [
+          "Split Lab",
+          "Causal Radar",
+          "Click-to-Jump",
+          "Classic Mode (?classic=1)"
+        ],
+        "theme": "system"
+      },
+      "id": 1,
+      "durationMs": 2496
+    },
+    {
+      "kind": "narration",
+      "label": "cue-1",
+      "startMs": 8670,
+      "endMs": 18910,
+      "durationMs": 10240,
+      "data": {
+        "cueIndex": 1,
+        "text": "Nothing from the original Knot Topology Lab was removed. Click Split Lab in the top bar to place the three-dimensional roller coaster right beside its Minkowski Causal Matrix.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 2
+    },
+    {
+      "kind": "click",
+      "label": "btn-layout-split",
+      "startMs": 10022,
+      "endMs": 10690,
+      "point": {
+        "x": 117.9,
+        "y": 21.5,
+        "normX": 0.0819,
+        "normY": 0.0215
+      },
+      "box": {
+        "x": 80,
+        "y": 9,
+        "width": 75.7,
+        "height": 24.9,
+        "normX": 0.0556,
+        "normY": 0.009,
+        "normWidth": 0.0526,
+        "normHeight": 0.0249
+      },
+      "target": {
+        "tag": "button",
+        "id": "btn-layout-split",
+        "className": "dock-toolbar-btn",
+        "text": "SPLIT LAB"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 8670
+      },
+      "id": 3,
+      "durationMs": 668
+    },
+    {
+      "kind": "screenshot",
+      "label": "split-lab-causal-matrix",
+      "startMs": 19378,
+      "endMs": 19778,
+      "data": {
+        "slug": "split-lab-causal-matrix",
+        "narrative": "Split Lab pairs the 3D roller coaster with the live Minkowski Causal Matrix and green train crosshair.",
+        "imageRelPath": "screenshots/01-split-lab-causal-matrix.png",
+        "index": 1
+      },
+      "id": 4,
+      "durationMs": 400
+    },
+    {
+      "kind": "narration",
+      "label": "cue-2",
+      "startMs": 19778,
+      "endMs": 32178,
+      "durationMs": 12400,
+      "data": {
+        "cueIndex": 2,
+        "text": "The green crosshair tracks the coaster train live along the diagonal. Bright red and blue islands mark timelike causal inversions—the exact spots where one strand of track passes directly over another.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 5
+    },
+    {
+      "kind": "narration",
+      "label": "cue-3",
+      "startMs": 32641,
+      "endMs": 41921,
+      "durationMs": 9280,
+      "data": {
+        "cueIndex": 3,
+        "text": "Click any cell on the matrix to teleport the train straight to that point along the knot, or switch to Ride POV to experience that crossing up close.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 6
+    },
+    {
+      "kind": "click",
+      "label": "point-click",
+      "startMs": 33599,
+      "endMs": 33924,
+      "point": {
+        "x": 1280,
+        "y": 445,
+        "normX": 0.8889,
+        "normY": 0.445
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 32657
+      },
+      "id": 7,
+      "durationMs": 325
+    },
+    {
+      "kind": "click",
+      "label": "btn-coaster-ride",
+      "startMs": 35203,
+      "endMs": 35884,
+      "point": {
+        "x": 397.8,
+        "y": 105.4,
+        "normX": 0.2763,
+        "normY": 0.1054
+      },
+      "box": {
+        "x": 363.1,
+        "y": 91.8,
+        "width": 69.5,
+        "height": 27.2,
+        "normX": 0.2521,
+        "normY": 0.0918,
+        "normWidth": 0.0482,
+        "normHeight": 0.0272
+      },
+      "target": {
+        "tag": "button",
+        "id": "btn-coaster-ride",
+        "className": "coaster-sm-btn btn-secondary",
+        "text": "RIDE POV"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 33925
+      },
+      "id": 8,
+      "durationMs": 681
+    },
+    {
+      "kind": "screenshot",
+      "label": "split-lab-ride-pov",
+      "startMs": 42385,
+      "endMs": 42765,
+      "data": {
+        "slug": "split-lab-ride-pov",
+        "narrative": "Clicking a crossing cell teleports the train while Ride POV lets you plunge straight through the overpass.",
+        "imageRelPath": "screenshots/02-split-lab-ride-pov.png",
+        "index": 2
+      },
+      "id": 9,
+      "durationMs": 380
+    },
+    {
+      "kind": "narration",
+      "label": "cue-4",
+      "startMs": 42765,
+      "endMs": 49245,
+      "durationMs": 6480,
+      "data": {
+        "cueIndex": 4,
+        "text": "Open the Ground and Tunnel tab for the interactive three-dimensional plane gizmo and elevation profile scrubber.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 10
+    },
+    {
+      "kind": "click",
+      "label": "GROUND & TUNNEL",
+      "startMs": 43997,
+      "endMs": 44555,
+      "point": {
+        "x": 184.1,
+        "y": 66.5,
+        "normX": 0.1279,
+        "normY": 0.0665
+      },
+      "box": {
+        "x": 117.9,
+        "y": 52.5,
+        "width": 132.4,
+        "height": 28,
+        "normX": 0.0819,
+        "normY": 0.0525,
+        "normWidth": 0.092,
+        "normHeight": 0.028
+      },
+      "target": {
+        "tag": "div",
+        "className": "dock-tab",
+        "text": "GROUND & TUNNEL"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 42765
+      },
+      "id": 11,
+      "durationMs": 558
+    },
+    {
+      "kind": "screenshot",
+      "label": "ground-tunnel-gizmo",
+      "startMs": 49707,
+      "endMs": 50041,
+      "data": {
+        "slug": "ground-tunnel-gizmo",
+        "narrative": "The Ground & Tunnel panel provides a direct 3D normal/origin gizmo and live elevation profile scrubber.",
+        "imageRelPath": "screenshots/03-ground-tunnel-gizmo.png",
+        "index": 3
+      },
+      "id": 12,
+      "durationMs": 334
+    },
+    {
+      "kind": "narration",
+      "label": "cue-5",
+      "startMs": 50041,
+      "endMs": 60521,
+      "durationMs": 10480,
+      "data": {
+        "cueIndex": 5,
+        "text": "And whenever you want the original research workspace, click Classic Mode—or append classic equals one to the URL—to restore the classic three-column lab layout.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 13
+    },
+    {
+      "kind": "click",
+      "label": "btn-layout-classic",
+      "startMs": 51150,
+      "endMs": 51787,
+      "point": {
+        "x": 207.7,
+        "y": 21.5,
+        "normX": 0.1443,
+        "normY": 0.0215
+      },
+      "box": {
+        "x": 160.5,
+        "y": 9,
+        "width": 94.4,
+        "height": 24.9,
+        "normX": 0.1115,
+        "normY": 0.009,
+        "normWidth": 0.0656,
+        "normHeight": 0.0249
+      },
+      "target": {
+        "tag": "button",
+        "id": "btn-layout-classic",
+        "className": "dock-toolbar-btn",
+        "text": "CLASSIC MODE"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 50041
+      },
+      "id": 14,
+      "durationMs": 637
+    },
+    {
+      "kind": "screenshot",
+      "label": "classic-lab-mode",
+      "startMs": 60990,
+      "endMs": 61183,
+      "data": {
+        "slug": "classic-lab-mode",
+        "narrative": "Classic Mode restores the original 3-column Knot Topology Lab layout with full optimizer and STL export controls.",
+        "imageRelPath": "screenshots/04-classic-lab-mode.png",
+        "index": 4
+      },
+      "id": 15,
+      "durationMs": 193
+    },
+    {
+      "kind": "narration",
+      "label": "cue-6",
+      "startMs": 61183,
+      "endMs": 69583,
+      "durationMs": 8400,
+      "data": {
+        "cueIndex": 6,
+        "text": "That is Knot Coaster: a full relativistic knot lab turned into a rideable three-dimensional and VR roller coaster playground.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 16
+    },
+    {
+      "kind": "splash_outro",
+      "label": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim",
+      "startMs": 70051,
+      "endMs": 73943,
+      "box": {
+        "x": 168.4,
+        "y": 191.4,
+        "width": 1103.2,
+        "height": 653.2,
+        "normX": 0.1169,
+        "normY": 0.1914,
+        "normWidth": 0.7661,
+        "normHeight": 0.6532
+      },
+      "data": {
+        "heading": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim",
+        "repoUrl": "https://games.cognotik.com/games/spacelike-knots/index.html",
+        "installCmd": "npx http-server -p 8080",
+        "theme": "newGame",
+        "qrBox": {
+          "x": 945.6,
+          "y": 377.6,
+          "width": 254.1,
+          "height": 280.7,
+          "normX": 0.6566,
+          "normY": 0.3776,
+          "normWidth": 0.1765,
+          "normHeight": 0.2807
+        }
+      },
+      "id": 17,
+      "durationMs": 3892
+    }
+  ]
+}
