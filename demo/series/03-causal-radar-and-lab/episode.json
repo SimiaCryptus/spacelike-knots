@@ -3,7 +3,7 @@
   "slug": "03-causal-radar-and-lab",
   "title": "Episode 3 — Split Lab, Causal Radar & Classic Mode",
   "projectName": "Knot Coaster",
-  "generatedAt": "2026-12-17T05:06:40.514Z",
+  "generatedAt": "2026-12-17T14:17:10.279Z",
   "theme": "mainMenu",
   "stats": {
     "sectionsTotal": 1,
@@ -18,7 +18,7 @@
     "ttsProvider": "elevenlabs",
     "ttsVoice": "eVbXsk380msCd98VvvmQ",
     "ttsModel": "eleven_v4",
-    "durationSec": 74.16,
+    "durationSec": 73.92,
     "cueCount": 6
   },
   "timelineRelPath": "timeline.json",
@@ -52,7 +52,7 @@
           "alt": "Classic Mode restores the original 3-column Knot Topology Lab layout with full optimizer and STL export controls."
         }
       ],
-      "durationMs": 73804
+      "durationMs": 73575
     }
   ]
 }

@@ -3,7 +3,7 @@
   "slug": "01-ride-and-tracks",
   "title": "Episode 1 — Front-Seat Ride & Curated Tracks",
   "projectName": "Knot Coaster",
-  "generatedAt": "2026-12-17T05:03:55.756Z",
+  "generatedAt": "2026-12-17T14:14:26.765Z",
   "theme": "mainMenu",
   "stats": {
     "sectionsTotal": 1,
@@ -18,7 +18,7 @@
     "ttsProvider": "elevenlabs",
     "ttsVoice": "eVbXsk380msCd98VvvmQ",
     "ttsModel": "eleven_v4",
-    "durationSec": 83.76,
+    "durationSec": 83.84,
     "cueCount": 7
   },
   "timelineRelPath": "timeline.json",
@@ -64,7 +64,7 @@
           "alt": "Flyby camera frames the passing train from a trackside vantage near an overpass or tunnel portal."
         }
       ],
-      "durationMs": 84123
+      "durationMs": 84183
     }
   ]
 }
