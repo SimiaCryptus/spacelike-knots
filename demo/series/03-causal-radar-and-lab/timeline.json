@@ -3,8 +3,8 @@
   "slug": "03-causal-radar-and-lab",
   "title": "Episode 3 — Split Lab, Causal Radar & Classic Mode",
   "projectName": "Knot Coaster",
-  "generatedAt": "2026-12-13T22:37:36.949Z",
-  "clockOriginEpochMs": 1797201372881,
+  "generatedAt": "2026-12-17T05:06:40.513Z",
+  "clockOriginEpochMs": 1797483919746,
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -13,26 +13,26 @@
     "videoRelPath": "video.mp4",
     "srtRelPath": "video.srt",
     "vttRelPath": "video.vtt",
-    "durationMs": 74400,
-    "rawVideoDurationMs": 73880
+    "durationMs": 74160,
+    "rawVideoDurationMs": 73640
   },
   "segments": {
     "introSplash": {
-      "startMs": 3,
-      "endMs": 2499,
-      "durationMs": 2496,
+      "startMs": 2,
+      "endMs": 2492,
+      "durationMs": 2490,
       "label": "Split Lab, Causal Radar & Classic Mode"
     },
     "gameplay": {
-      "startMs": 2499,
-      "endMs": 70051,
-      "durationMs": 67552,
+      "startMs": 2492,
+      "endMs": 69856,
+      "durationMs": 67364,
       "label": "gameplay"
     },
     "outroSplash": {
-      "startMs": 70051,
-      "endMs": 73943,
-      "durationMs": 3892,
+      "startMs": 69856,
+      "endMs": 73737,
+      "durationMs": 3881,
       "label": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim"
     },
     "sections": [
@@ -40,8 +40,8 @@
         "title": "Episode 3: Split Lab with live Minkowski Causal Matrix, click-to-jump, ground gizmo, and Classic Mode",
         "status": "passed",
         "startMs": 0,
-        "endMs": 73947,
-        "durationMs": 74010
+        "endMs": 73739,
+        "durationMs": 73804
       }
     ]
   },
@@ -49,17 +49,17 @@
     {
       "kind": "splash_intro",
       "label": "Split Lab, Causal Radar & Classic Mode",
-      "startMs": 3,
-      "endMs": 2499,
+      "startMs": 2,
+      "endMs": 2492,
       "box": {
-        "x": 164.3,
-        "y": 272.2,
-        "width": 1111.5,
-        "height": 473.8,
-        "normX": 0.1141,
-        "normY": 0.2722,
-        "normWidth": 0.7718,
-        "normHeight": 0.4738
+        "x": 165.1,
+        "y": 274.5,
+        "width": 1109.7,
+        "height": 473.1,
+        "normX": 0.1147,
+        "normY": 0.2745,
+        "normWidth": 0.7706,
+        "normHeight": 0.4731
       },
       "data": {
         "badge": "Episode 3",
@@ -74,13 +74,13 @@
         "theme": "system"
       },
       "id": 1,
-      "durationMs": 2496
+      "durationMs": 2490
     },
     {
       "kind": "narration",
       "label": "cue-1",
-      "startMs": 8670,
-      "endMs": 18910,
+      "startMs": 8412,
+      "endMs": 18652,
       "durationMs": 10240,
       "data": {
         "cueIndex": 1,
@@ -93,8 +93,8 @@
     {
       "kind": "click",
       "label": "btn-layout-split",
-      "startMs": 10022,
-      "endMs": 10690,
+      "startMs": 9812,
+      "endMs": 10452,
       "point": {
         "x": 117.9,
         "y": 21.5,
@@ -119,16 +119,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 8670
+        "glideStartMs": 8412
       },
       "id": 3,
-      "durationMs": 668
+      "durationMs": 640
     },
     {
       "kind": "screenshot",
       "label": "split-lab-causal-matrix",
-      "startMs": 19378,
-      "endMs": 19778,
+      "startMs": 19117,
+      "endMs": 19586,
       "data": {
         "slug": "split-lab-causal-matrix",
         "narrative": "Split Lab pairs the 3D roller coaster with the live Minkowski Causal Matrix and green train crosshair.",
@@ -136,13 +136,13 @@
         "index": 1
       },
       "id": 4,
-      "durationMs": 400
+      "durationMs": 469
     },
     {
       "kind": "narration",
       "label": "cue-2",
-      "startMs": 19778,
-      "endMs": 32178,
+      "startMs": 19586,
+      "endMs": 31986,
       "durationMs": 12400,
       "data": {
         "cueIndex": 2,
@@ -155,8 +155,8 @@
     {
       "kind": "narration",
       "label": "cue-3",
-      "startMs": 32641,
-      "endMs": 41921,
+      "startMs": 32443,
+      "endMs": 41723,
       "durationMs": 9280,
       "data": {
         "cueIndex": 3,
@@ -169,8 +169,8 @@
     {
       "kind": "click",
       "label": "point-click",
-      "startMs": 33599,
-      "endMs": 33924,
+      "startMs": 33324,
+      "endMs": 33642,
       "point": {
         "x": 1280,
         "y": 445,
@@ -179,16 +179,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 32657
+        "glideStartMs": 32454
       },
       "id": 7,
-      "durationMs": 325
+      "durationMs": 318
     },
     {
       "kind": "click",
       "label": "btn-coaster-ride",
-      "startMs": 35203,
-      "endMs": 35884,
+      "startMs": 34773,
+      "endMs": 35419,
       "point": {
         "x": 397.8,
         "y": 105.4,
@@ -213,16 +213,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 33925
+        "glideStartMs": 33642
       },
       "id": 8,
-      "durationMs": 681
+      "durationMs": 646
     },
     {
       "kind": "screenshot",
       "label": "split-lab-ride-pov",
-      "startMs": 42385,
-      "endMs": 42765,
+      "startMs": 42198,
+      "endMs": 42578,
       "data": {
         "slug": "split-lab-ride-pov",
         "narrative": "Clicking a crossing cell teleports the train while Ride POV lets you plunge straight through the overpass.",
@@ -235,8 +235,8 @@
     {
       "kind": "narration",
       "label": "cue-4",
-      "startMs": 42765,
-      "endMs": 49245,
+      "startMs": 42578,
+      "endMs": 49058,
       "durationMs": 6480,
       "data": {
         "cueIndex": 4,
@@ -249,8 +249,8 @@
     {
       "kind": "click",
       "label": "GROUND & TUNNEL",
-      "startMs": 43997,
-      "endMs": 44555,
+      "startMs": 43663,
+      "endMs": 44245,
       "point": {
         "x": 184.1,
         "y": 66.5,
@@ -274,16 +274,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 42765
+        "glideStartMs": 42578
       },
       "id": 11,
-      "durationMs": 558
+      "durationMs": 582
     },
     {
       "kind": "screenshot",
       "label": "ground-tunnel-gizmo",
-      "startMs": 49707,
-      "endMs": 50041,
+      "startMs": 49522,
+      "endMs": 49889,
       "data": {
         "slug": "ground-tunnel-gizmo",
         "narrative": "The Ground & Tunnel panel provides a direct 3D normal/origin gizmo and live elevation profile scrubber.",
@@ -291,13 +291,13 @@
         "index": 3
       },
       "id": 12,
-      "durationMs": 334
+      "durationMs": 367
     },
     {
       "kind": "narration",
       "label": "cue-5",
-      "startMs": 50041,
-      "endMs": 60521,
+      "startMs": 49889,
+      "endMs": 60369,
       "durationMs": 10480,
       "data": {
         "cueIndex": 5,
@@ -310,8 +310,8 @@
     {
       "kind": "click",
       "label": "btn-layout-classic",
-      "startMs": 51150,
-      "endMs": 51787,
+      "startMs": 51072,
+      "endMs": 51712,
       "point": {
         "x": 207.7,
         "y": 21.5,
@@ -336,16 +336,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 50041
+        "glideStartMs": 49889
       },
       "id": 14,
-      "durationMs": 637
+      "durationMs": 640
     },
     {
       "kind": "screenshot",
       "label": "classic-lab-mode",
-      "startMs": 60990,
-      "endMs": 61183,
+      "startMs": 60833,
+      "endMs": 60992,
       "data": {
         "slug": "classic-lab-mode",
         "narrative": "Classic Mode restores the original 3-column Knot Topology Lab layout with full optimizer and STL export controls.",
@@ -353,13 +353,13 @@
         "index": 4
       },
       "id": 15,
-      "durationMs": 193
+      "durationMs": 159
     },
     {
       "kind": "narration",
       "label": "cue-6",
-      "startMs": 61183,
-      "endMs": 69583,
+      "startMs": 60992,
+      "endMs": 69392,
       "durationMs": 8400,
       "data": {
         "cueIndex": 6,
@@ -372,8 +372,8 @@
     {
       "kind": "splash_outro",
       "label": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim",
-      "startMs": 70051,
-      "endMs": 73943,
+      "startMs": 69856,
+      "endMs": 73737,
       "box": {
         "x": 168.4,
         "y": 191.4,
@@ -401,7 +401,7 @@
         }
       },
       "id": 17,
-      "durationMs": 3892
+      "durationMs": 3881
     }
   ]
 }

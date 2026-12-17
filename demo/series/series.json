@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "projectName": "Knot Coaster",
-  "generatedAt": "2026-12-13T22:37:37.155Z",
+  "generatedAt": "2026-12-17T05:06:40.719Z",
   "episodes": [
     {
       "slug": "01-ride-and-tracks",
       "title": "Episode 1 — Front-Seat Ride & Curated Tracks",
-      "duration": "84.5s",
-      "durationSec": 84.48,
+      "duration": "83.8s",
+      "durationSec": 83.76,
       "provider": "elevenlabs",
       "cueCount": 7,
       "hasVideo": true,
@@ -20,8 +20,8 @@
     {
       "slug": "02-lightcone-alignment",
       "title": "Episode 2 — Lightcone Alignment & Gravity Compass",
-      "duration": "79.2s",
-      "durationSec": 79.16,
+      "duration": "77.3s",
+      "durationSec": 77.32,
       "provider": "elevenlabs",
       "cueCount": 7,
       "hasVideo": true,
@@ -34,8 +34,8 @@
     {
       "slug": "03-causal-radar-and-lab",
       "title": "Episode 3 — Split Lab, Causal Radar & Classic Mode",
-      "duration": "74.4s",
-      "durationSec": 74.4,
+      "duration": "74.2s",
+      "durationSec": 74.16,
       "provider": "elevenlabs",
       "cueCount": 6,
       "hasVideo": true,
