@@ -30,37 +30,37 @@
         {
           "kind": "screenshot",
           "text": "Knot Coaster launches directly in Ride POV on the pre-relaxed Subterranean Trefoil with live speed, G-force, and zone telemetry.",
-          "imageRelPath": "screenshots/01-ride-pov-trefoil.png",
+          "imageRelPath": "screenshots/01-ride-pov-trefoil.webp",
           "alt": "Knot Coaster launches directly in Ride POV on the pre-relaxed Subterranean Trefoil with live speed, G-force, and zone telemetry."
         },
         {
           "kind": "screenshot",
           "text": "Chase camera follows behind the articulated three-car train as it banks through curves and tunnels.",
-          "imageRelPath": "screenshots/02-chase-camera.png",
+          "imageRelPath": "screenshots/02-chase-camera.webp",
           "alt": "Chase camera follows behind the articulated three-car train as it banks through curves and tunnels."
         },
         {
           "kind": "screenshot",
           "text": "Orbit view reveals the full knotted track, support pillars, translucent ground cut, and glowing underground tunnels.",
-          "imageRelPath": "screenshots/03-orbit-sculpture.png",
+          "imageRelPath": "screenshots/03-orbit-sculpture.webp",
           "alt": "Orbit view reveals the full knotted track, support pillars, translucent ground cut, and glowing underground tunnels."
         },
         {
           "kind": "screenshot",
           "text": "G-Force Heat coloring highlights blue airtime crests, green cruising arcs, and orange-red high-G valleys.",
-          "imageRelPath": "screenshots/04-gforce-rail-coloring.png",
+          "imageRelPath": "screenshots/04-gforce-rail-coloring.webp",
           "alt": "G-Force Heat coloring highlights blue airtime crests, green cruising arcs, and orange-red high-G valleys."
         },
         {
           "kind": "screenshot",
           "text": "The Cinquefoil Hypercoaster preset combines a closed (2,5) torus knot with tangent-null steep plunges.",
-          "imageRelPath": "screenshots/05-cinquefoil-hypercoaster.png",
+          "imageRelPath": "screenshots/05-cinquefoil-hypercoaster.webp",
           "alt": "The Cinquefoil Hypercoaster preset combines a closed (2,5) torus knot with tangent-null steep plunges."
         },
         {
           "kind": "screenshot",
           "text": "Flyby camera frames the passing train from a trackside vantage near an overpass or tunnel portal.",
-          "imageRelPath": "screenshots/06-flyby-camera.png",
+          "imageRelPath": "screenshots/06-flyby-camera.webp",
           "alt": "Flyby camera frames the passing train from a trackside vantage near an overpass or tunnel portal."
         }
       ],

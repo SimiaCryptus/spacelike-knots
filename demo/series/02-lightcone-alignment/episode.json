@@ -30,31 +30,31 @@
         {
           "kind": "screenshot",
           "text": "Max Timelike alignment stands the knot tall along gravity for dramatic vertical drops.",
-          "imageRelPath": "screenshots/01-align-max-timelike.png",
+          "imageRelPath": "screenshots/01-align-max-timelike.webp",
           "alt": "Max Timelike alignment stands the knot tall along gravity for dramatic vertical drops."
         },
         {
           "kind": "screenshot",
           "text": "Max Spacelike alignment flattens the knot into a wide horizontal twister.",
-          "imageRelPath": "screenshots/02-align-max-spacelike.png",
+          "imageRelPath": "screenshots/02-align-max-spacelike.webp",
           "alt": "Max Spacelike alignment flattens the knot into a wide horizontal twister."
         },
         {
           "kind": "screenshot",
           "text": "Max Headchoppers maximizes vertical overpass crossings, highlighted with magenta causal arcs.",
-          "imageRelPath": "screenshots/03-align-headchoppers.png",
+          "imageRelPath": "screenshots/03-align-headchoppers.webp",
           "alt": "Max Headchoppers maximizes vertical overpass crossings, highlighted with magenta causal arcs."
         },
         {
           "kind": "screenshot",
           "text": "Dragging across the Spherical Alignment Compass smoothly tilts gravity and updates tunnels live.",
-          "imageRelPath": "screenshots/04-spherical-compass-drag.png",
+          "imageRelPath": "screenshots/04-spherical-compass-drag.webp",
           "alt": "Dragging across the Spherical Alignment Compass smoothly tilts gravity and updates tunnels live."
         },
         {
           "kind": "screenshot",
           "text": "Deep Caverns slices the ground plane high through the knot to create long illuminated underground tunnels.",
-          "imageRelPath": "screenshots/05-deep-caverns-cut.png",
+          "imageRelPath": "screenshots/05-deep-caverns-cut.webp",
           "alt": "Deep Caverns slices the ground plane high through the knot to create long illuminated underground tunnels."
         }
       ],

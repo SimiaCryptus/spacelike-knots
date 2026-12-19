@@ -30,25 +30,25 @@
         {
           "kind": "screenshot",
           "text": "Split Lab pairs the 3D roller coaster with the live Minkowski Causal Matrix and green train crosshair.",
-          "imageRelPath": "screenshots/01-split-lab-causal-matrix.png",
+          "imageRelPath": "screenshots/01-split-lab-causal-matrix.webp",
           "alt": "Split Lab pairs the 3D roller coaster with the live Minkowski Causal Matrix and green train crosshair."
         },
         {
           "kind": "screenshot",
           "text": "Clicking a crossing cell teleports the train while Ride POV lets you plunge straight through the overpass.",
-          "imageRelPath": "screenshots/02-split-lab-ride-pov.png",
+          "imageRelPath": "screenshots/02-split-lab-ride-pov.webp",
           "alt": "Clicking a crossing cell teleports the train while Ride POV lets you plunge straight through the overpass."
         },
         {
           "kind": "screenshot",
           "text": "The Ground & Tunnel panel provides a direct 3D normal/origin gizmo and live elevation profile scrubber.",
-          "imageRelPath": "screenshots/03-ground-tunnel-gizmo.png",
+          "imageRelPath": "screenshots/03-ground-tunnel-gizmo.webp",
           "alt": "The Ground & Tunnel panel provides a direct 3D normal/origin gizmo and live elevation profile scrubber."
         },
         {
           "kind": "screenshot",
           "text": "Classic Mode restores the original 3-column Knot Topology Lab layout with full optimizer and STL export controls.",
-          "imageRelPath": "screenshots/04-classic-lab-mode.png",
+          "imageRelPath": "screenshots/04-classic-lab-mode.webp",
           "alt": "Classic Mode restores the original 3-column Knot Topology Lab layout with full optimizer and STL export controls."
         }
       ],

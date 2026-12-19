@@ -10,12 +10,12 @@
   "href": "index.html",
   "readme": "COGNOTIK.md",
   "screenshots": [
-    "demo/series/01-ride-and-tracks/screenshots/01-ride-pov-trefoil.png",
-    "demo/series/01-ride-and-tracks/screenshots/03-orbit-sculpture.png",
-    "demo/series/02-lightcone-alignment/screenshots/03-align-headchoppers.png",
-    "demo/series/02-lightcone-alignment/screenshots/05-deep-caverns-cut.png",
-    "demo/series/03-causal-radar-and-lab/screenshots/01-split-lab-causal-matrix.png",
-    "demo/series/03-causal-radar-and-lab/screenshots/04-classic-lab-mode.png"
+    "demo/series/01-ride-and-tracks/screenshots/01-ride-pov-trefoil.webp",
+    "demo/series/01-ride-and-tracks/screenshots/03-orbit-sculpture.webp",
+    "demo/series/02-lightcone-alignment/screenshots/03-align-headchoppers.webp",
+    "demo/series/02-lightcone-alignment/screenshots/05-deep-caverns-cut.webp",
+    "demo/series/03-causal-radar-and-lab/screenshots/01-split-lab-causal-matrix.webp",
+    "demo/series/03-causal-radar-and-lab/screenshots/04-classic-lab-mode.webp"
   ],
   "order": 4,
   "section": "games",

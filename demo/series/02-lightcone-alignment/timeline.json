@@ -144,7 +144,7 @@
       "data": {
         "slug": "align-max-timelike",
         "narrative": "Max Timelike alignment stands the knot tall along gravity for dramatic vertical drops.",
-        "imageRelPath": "screenshots/01-align-max-timelike.png",
+        "imageRelPath": "screenshots/01-align-max-timelike.webp",
         "index": 1
       },
       "id": 5,
@@ -204,7 +204,7 @@
       "data": {
         "slug": "align-max-spacelike",
         "narrative": "Max Spacelike alignment flattens the knot into a wide horizontal twister.",
-        "imageRelPath": "screenshots/02-align-max-spacelike.png",
+        "imageRelPath": "screenshots/02-align-max-spacelike.webp",
         "index": 2
       },
       "id": 8,
@@ -264,7 +264,7 @@
       "data": {
         "slug": "align-headchoppers",
         "narrative": "Max Headchoppers maximizes vertical overpass crossings, highlighted with magenta causal arcs.",
-        "imageRelPath": "screenshots/03-align-headchoppers.png",
+        "imageRelPath": "screenshots/03-align-headchoppers.webp",
         "index": 3
       },
       "id": 11,
@@ -292,7 +292,7 @@
       "data": {
         "slug": "spherical-compass-drag",
         "narrative": "Dragging across the Spherical Alignment Compass smoothly tilts gravity and updates tunnels live.",
-        "imageRelPath": "screenshots/04-spherical-compass-drag.png",
+        "imageRelPath": "screenshots/04-spherical-compass-drag.webp",
         "index": 4
       },
       "id": 13,
@@ -385,7 +385,7 @@
       "data": {
         "slug": "deep-caverns-cut",
         "narrative": "Deep Caverns slices the ground plane high through the knot to create long illuminated underground tunnels.",
-        "imageRelPath": "screenshots/05-deep-caverns-cut.png",
+        "imageRelPath": "screenshots/05-deep-caverns-cut.webp",
         "index": 5
       },
       "id": 17,

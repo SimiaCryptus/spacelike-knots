@@ -98,7 +98,7 @@
       "data": {
         "slug": "ride-pov-trefoil",
         "narrative": "Knot Coaster launches directly in Ride POV on the pre-relaxed Subterranean Trefoil with live speed, G-force, and zone telemetry.",
-        "imageRelPath": "screenshots/01-ride-pov-trefoil.png",
+        "imageRelPath": "screenshots/01-ride-pov-trefoil.webp",
         "index": 1
       },
       "id": 3,
@@ -160,7 +160,7 @@
       "data": {
         "slug": "chase-camera",
         "narrative": "Chase camera follows behind the articulated three-car train as it banks through curves and tunnels.",
-        "imageRelPath": "screenshots/02-chase-camera.png",
+        "imageRelPath": "screenshots/02-chase-camera.webp",
         "index": 2
       },
       "id": 6,
@@ -222,7 +222,7 @@
       "data": {
         "slug": "orbit-sculpture",
         "narrative": "Orbit view reveals the full knotted track, support pillars, translucent ground cut, and glowing underground tunnels.",
-        "imageRelPath": "screenshots/03-orbit-sculpture.png",
+        "imageRelPath": "screenshots/03-orbit-sculpture.webp",
         "index": 3
       },
       "id": 9,
@@ -282,7 +282,7 @@
       "data": {
         "slug": "gforce-rail-coloring",
         "narrative": "G-Force Heat coloring highlights blue airtime crests, green cruising arcs, and orange-red high-G valleys.",
-        "imageRelPath": "screenshots/04-gforce-rail-coloring.png",
+        "imageRelPath": "screenshots/04-gforce-rail-coloring.webp",
         "index": 4
       },
       "id": 12,
@@ -376,7 +376,7 @@
       "data": {
         "slug": "cinquefoil-hypercoaster",
         "narrative": "The Cinquefoil Hypercoaster preset combines a closed (2,5) torus knot with tangent-null steep plunges.",
-        "imageRelPath": "screenshots/05-cinquefoil-hypercoaster.png",
+        "imageRelPath": "screenshots/05-cinquefoil-hypercoaster.webp",
         "index": 5
       },
       "id": 16,
@@ -438,7 +438,7 @@
       "data": {
         "slug": "flyby-camera",
         "narrative": "Flyby camera frames the passing train from a trackside vantage near an overpass or tunnel portal.",
-        "imageRelPath": "screenshots/06-flyby-camera.png",
+        "imageRelPath": "screenshots/06-flyby-camera.webp",
         "index": 6
       },
       "id": 19,
