@@ -3,7 +3,7 @@
   "slug": "02-lightcone-alignment",
   "title": "Episode 2 — Lightcone Alignment & Gravity Compass",
   "projectName": "Knot Coaster",
-  "generatedAt": "2026-12-17T14:15:49.835Z",
+  "generatedAt": "2026-12-25T04:44:57.908Z",
   "theme": "mainMenu",
   "stats": {
     "sectionsTotal": 1,
@@ -18,7 +18,7 @@
     "ttsProvider": "elevenlabs",
     "ttsVoice": "eVbXsk380msCd98VvvmQ",
     "ttsModel": "eleven_v4",
-    "durationSec": 76.96,
+    "durationSec": 87.56,
     "cueCount": 7
   },
   "timelineRelPath": "timeline.json",
@@ -58,7 +58,7 @@
           "alt": "Deep Caverns slices the ground plane high through the knot to create long illuminated underground tunnels."
         }
       ],
-      "durationMs": 76537
+      "durationMs": 87326
     }
   ]
 }

@@ -1,28 +1,28 @@
 1
-00:00:08,209 --> 00:00:17,329
+00:00:08,739 --> 00:00:17,859
 Welcome to Knot Coaster. Every track opens straight in the front seat of a moving steel roller coaster sculpted from a closed three-dimensional knot.
 
 2
-00:00:18,231 --> 00:00:25,751
+00:00:19,358 --> 00:00:26,878
 Switch to Chase camera to watch the three-car train bank smoothly through curves and plunge into glowing underground tunnels.
 
 3
-00:00:26,561 --> 00:00:34,561
+00:00:28,358 --> 00:00:36,358
 In Orbit view, the entire knotted sculpture, its support pillars, and its subterranean tunnel portals come into view at once.
 
 4
-00:00:35,337 --> 00:00:48,697
+00:00:38,073 --> 00:00:51,433
 Rails default to Lightcone Zone coloring: crimson for steep timelike drops, gold for forty-five-degree null plunges, and emerald for sweeping spacelike turns. You can also color by G-force or speed.
 
 5
-00:00:49,523 --> 00:00:58,483
+00:00:53,087 --> 00:01:02,047
 Try any curated track preset with one click—like the Figure-Eight Headchopper, packed with overhead near-misses, or the Cinquefoil Hypercoaster.
 
 6
-00:01:03,183 --> 00:01:10,303
+00:01:08,513 --> 00:01:15,633
 Switch to Flyby camera for a dramatic trackside angle watching the train roar through an overpass or tunnel portal.
 
 7
-00:01:11,161 --> 00:01:19,721
+00:01:16,973 --> 00:01:25,533
 Next, we explore the Lightcone Alignment Lab and Spherical Gravity Compass to discover how tilting gravity transforms a knot's ride feel.
 

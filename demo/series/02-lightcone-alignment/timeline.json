@@ -3,8 +3,8 @@
   "slug": "02-lightcone-alignment",
   "title": "Episode 2 — Lightcone Alignment & Gravity Compass",
   "projectName": "Knot Coaster",
-  "generatedAt": "2026-12-17T14:15:49.833Z",
-  "clockOriginEpochMs": 1797516866872,
+  "generatedAt": "2026-12-25T04:44:57.905Z",
+  "clockOriginEpochMs": 1798173802447,
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -13,26 +13,26 @@
     "videoRelPath": "video.mp4",
     "srtRelPath": "video.srt",
     "vttRelPath": "video.vtt",
-    "durationMs": 76960,
-    "rawVideoDurationMs": 76440
+    "durationMs": 87560,
+    "rawVideoDurationMs": 87040
   },
   "segments": {
     "introSplash": {
-      "startMs": 24,
-      "endMs": 2513,
-      "durationMs": 2489,
+      "startMs": 3,
+      "endMs": 2499,
+      "durationMs": 2496,
       "label": "Lightcone Alignment & Gravity Compass"
     },
     "gameplay": {
-      "startMs": 2513,
-      "endMs": 72570,
-      "durationMs": 70057,
+      "startMs": 2499,
+      "endMs": 83318,
+      "durationMs": 80819,
       "label": "gameplay"
     },
     "outroSplash": {
-      "startMs": 72570,
-      "endMs": 76450,
-      "durationMs": 3880,
+      "startMs": 83318,
+      "endMs": 87220,
+      "durationMs": 3902,
       "label": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim"
     },
     "sections": [
@@ -40,8 +40,8 @@
         "title": "Episode 2: Lightcone alignment objectives, spherical compass drag, and tunnel cuts",
         "status": "passed",
         "startMs": 0,
-        "endMs": 76452,
-        "durationMs": 76537
+        "endMs": 87222,
+        "durationMs": 87326
       }
     ]
   },
@@ -49,17 +49,17 @@
     {
       "kind": "splash_intro",
       "label": "Lightcone Alignment & Gravity Compass",
-      "startMs": 24,
-      "endMs": 2513,
+      "startMs": 3,
+      "endMs": 2499,
       "box": {
-        "x": 165.1,
-        "y": 274.5,
-        "width": 1109.7,
-        "height": 473.1,
-        "normX": 0.1147,
-        "normY": 0.2745,
-        "normWidth": 0.7706,
-        "normHeight": 0.4731
+        "x": 164.3,
+        "y": 272.2,
+        "width": 1111.5,
+        "height": 473.8,
+        "normX": 0.1141,
+        "normY": 0.2722,
+        "normWidth": 0.7718,
+        "normHeight": 0.4738
       },
       "data": {
         "badge": "Episode 2",
@@ -74,13 +74,13 @@
         "theme": "system"
       },
       "id": 1,
-      "durationMs": 2489
+      "durationMs": 2496
     },
     {
       "kind": "narration",
       "label": "cue-1",
-      "startMs": 8063,
-      "endMs": 18463,
+      "startMs": 13754,
+      "endMs": 24154,
       "durationMs": 10400,
       "data": {
         "cueIndex": 1,
@@ -93,8 +93,8 @@
     {
       "kind": "narration",
       "label": "cue-2",
-      "startMs": 18919,
-      "endMs": 26759,
+      "startMs": 24616,
+      "endMs": 32456,
       "durationMs": 7840,
       "data": {
         "cueIndex": 2,
@@ -107,8 +107,8 @@
     {
       "kind": "select",
       "label": "align-method-select",
-      "startMs": 18919,
-      "endMs": 20987,
+      "startMs": 24616,
+      "endMs": 26927,
       "point": {
         "x": 198,
         "y": 380.8,
@@ -134,13 +134,13 @@
         "value": "timelike"
       },
       "id": 4,
-      "durationMs": 2068
+      "durationMs": 2311
     },
     {
       "kind": "screenshot",
       "label": "align-max-timelike",
-      "startMs": 27223,
-      "endMs": 27598,
+      "startMs": 32917,
+      "endMs": 33701,
       "data": {
         "slug": "align-max-timelike",
         "narrative": "Max Timelike alignment stands the knot tall along gravity for dramatic vertical drops.",
@@ -148,13 +148,13 @@
         "index": 1
       },
       "id": 5,
-      "durationMs": 375
+      "durationMs": 784
     },
     {
       "kind": "narration",
       "label": "cue-3",
-      "startMs": 27598,
-      "endMs": 34078,
+      "startMs": 33701,
+      "endMs": 40181,
       "durationMs": 6480,
       "data": {
         "cueIndex": 3,
@@ -167,8 +167,8 @@
     {
       "kind": "select",
       "label": "align-method-select",
-      "startMs": 27598,
-      "endMs": 29541,
+      "startMs": 33701,
+      "endMs": 35759,
       "point": {
         "x": 198,
         "y": 380.8,
@@ -194,13 +194,13 @@
         "value": "spacelike"
       },
       "id": 7,
-      "durationMs": 1943
+      "durationMs": 2058
     },
     {
       "kind": "screenshot",
       "label": "align-max-spacelike",
-      "startMs": 34543,
-      "endMs": 34862,
+      "startMs": 40658,
+      "endMs": 41742,
       "data": {
         "slug": "align-max-spacelike",
         "narrative": "Max Spacelike alignment flattens the knot into a wide horizontal twister.",
@@ -208,13 +208,13 @@
         "index": 2
       },
       "id": 8,
-      "durationMs": 319
+      "durationMs": 1084
     },
     {
       "kind": "narration",
       "label": "cue-4",
-      "startMs": 34862,
-      "endMs": 43022,
+      "startMs": 41742,
+      "endMs": 49902,
       "durationMs": 8160,
       "data": {
         "cueIndex": 4,
@@ -227,8 +227,8 @@
     {
       "kind": "select",
       "label": "align-method-select",
-      "startMs": 34862,
-      "endMs": 36866,
+      "startMs": 41742,
+      "endMs": 44505,
       "point": {
         "x": 198,
         "y": 380.8,
@@ -254,13 +254,13 @@
         "value": "headchoppers"
       },
       "id": 10,
-      "durationMs": 2004
+      "durationMs": 2763
     },
     {
       "kind": "screenshot",
       "label": "align-headchoppers",
-      "startMs": 43482,
-      "endMs": 43849,
+      "startMs": 50370,
+      "endMs": 51388,
       "data": {
         "slug": "align-headchoppers",
         "narrative": "Max Headchoppers maximizes vertical overpass crossings, highlighted with magenta causal arcs.",
@@ -268,13 +268,13 @@
         "index": 3
       },
       "id": 11,
-      "durationMs": 367
+      "durationMs": 1018
     },
     {
       "kind": "narration",
       "label": "cue-5",
-      "startMs": 43850,
-      "endMs": 53210,
+      "startMs": 51389,
+      "endMs": 60749,
       "durationMs": 9360,
       "data": {
         "cueIndex": 5,
@@ -287,8 +287,8 @@
     {
       "kind": "screenshot",
       "label": "spherical-compass-drag",
-      "startMs": 53670,
-      "endMs": 54038,
+      "startMs": 62870,
+      "endMs": 63959,
       "data": {
         "slug": "spherical-compass-drag",
         "narrative": "Dragging across the Spherical Alignment Compass smoothly tilts gravity and updates tunnels live.",
@@ -296,13 +296,13 @@
         "index": 4
       },
       "id": 13,
-      "durationMs": 368
+      "durationMs": 1089
     },
     {
       "kind": "narration",
       "label": "cue-6",
-      "startMs": 54038,
-      "endMs": 62518,
+      "startMs": 63959,
+      "endMs": 72439,
       "durationMs": 8480,
       "data": {
         "cueIndex": 6,
@@ -315,8 +315,8 @@
     {
       "kind": "range",
       "label": "param-coaster-c",
-      "startMs": 54038,
-      "endMs": 55894,
+      "startMs": 63960,
+      "endMs": 66377,
       "point": {
         "x": 198,
         "y": 530.6,
@@ -341,13 +341,13 @@
         "value": 1.6
       },
       "id": 15,
-      "durationMs": 1856
+      "durationMs": 2417
     },
     {
       "kind": "click",
       "label": "btn-cut-deep",
-      "startMs": 57117,
-      "endMs": 57754,
+      "startMs": 67939,
+      "endMs": 68631,
       "point": {
         "x": 262.4,
         "y": 910.7,
@@ -372,16 +372,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 55894
+        "glideStartMs": 66378
       },
       "id": 16,
-      "durationMs": 637
+      "durationMs": 692
     },
     {
       "kind": "screenshot",
       "label": "deep-caverns-cut",
-      "startMs": 62979,
-      "endMs": 63304,
+      "startMs": 72911,
+      "endMs": 74044,
       "data": {
         "slug": "deep-caverns-cut",
         "narrative": "Deep Caverns slices the ground plane high through the knot to create long illuminated underground tunnels.",
@@ -389,13 +389,13 @@
         "index": 5
       },
       "id": 17,
-      "durationMs": 325
+      "durationMs": 1133
     },
     {
       "kind": "narration",
       "label": "cue-7",
-      "startMs": 63304,
-      "endMs": 72104,
+      "startMs": 74044,
+      "endMs": 82844,
       "durationMs": 8800,
       "data": {
         "cueIndex": 7,
@@ -408,8 +408,8 @@
     {
       "kind": "splash_outro",
       "label": "Explore Knot Coaster · Relativistic 3D Roller Coaster Sim",
-      "startMs": 72570,
-      "endMs": 76450,
+      "startMs": 83318,
+      "endMs": 87220,
       "box": {
         "x": 168.4,
         "y": 191.4,
@@ -437,7 +437,7 @@
         }
       },
       "id": 19,
-      "durationMs": 3880
+      "durationMs": 3902
     }
   ]
 }
