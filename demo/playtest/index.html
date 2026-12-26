@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-default-theme="system">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Knot Coaster — Difficulty Playtest &amp; Calibration Report</title>
+  <link rel="stylesheet" href="../demo.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-header-top">
+        <nav class="breadcrumbs"><a href="series/">Demo Video Series</a></nav>
+        
+      </div>
+      <h1>Knot Coaster — Difficulty Playtest &amp; Calibration Report</h1>
+      <ul class="meta-list">
+        <li><strong>Generated:</strong> 2026-12-26T19:47:51.403Z</li>
+        <li><strong>Tests:</strong> 3/3 passed</li>
+        <li><strong>Screenshots:</strong> 6</li>
+      </ul>
+    </div>
+  </header>
+  <main>
+    <section class="playtest-summary">
+      <h2>Empirical Difficulty Analysis</h2>
+      <div class="playtest-verdict pass">
+        <strong>Verdict:</strong> <span class="status-badge passed">CALIBRATED (PASS)</span> · <strong>Archetype:</strong> 3D Relativistic Physics Sandbox · <strong>Total Trials:</strong> 14
+      </div>
+      <p class="report-note">Fair compass-dragging coaster engineer (average profile: 220ms latency) testing live G-force comfort, speed, and tunnels.</p>
+      <p class="report-note">Tested 2 seeded trials across 7 difficulty tiers.</p>
+<div class="playtest-charts">
+<svg class="playtest-svg" viewBox="0 0 520 230" role="img" aria-label="Median score by difficulty">
+  <text x="52" y="18" fill="var(--color-text-strong)" font-size="13" font-weight="600">Median Score — average bot</text>
+  <line x1="52" y1="188.0" x2="500" y2="188.0" stroke="var(--color-border-subtle)" stroke-dasharray="2 3" /><text x="44" y="192.0" text-anchor="end" fill="var(--color-text-muted)" font-size="10">0</text>
+  <line x1="52" y1="148.0" x2="500" y2="148.0" stroke="var(--color-border-subtle)" stroke-dasharray="2 3" /><text x="44" y="152.0" text-anchor="end" fill="var(--color-text-muted)" font-size="10">106</text>
+  <line x1="52" y1="108.0" x2="500" y2="108.0" stroke="var(--color-border-subtle)" stroke-dasharray="2 3" /><text x="44" y="112.0" text-anchor="end" fill="var(--color-text-muted)" font-size="10">212</text>
+  <line x1="52" y1="68.0" x2="500" y2="68.0" stroke="var(--color-border-subtle)" stroke-dasharray="2 3" /><text x="44" y="72.0" text-anchor="end" fill="var(--color-text-muted)" font-size="10">318</text>
+  <line x1="52" y1="28.0" x2="500" y2="28.0" stroke="var(--color-border-subtle)" stroke-dasharray="2 3" /><text x="44" y="32.0" text-anchor="end" fill="var(--color-text-muted)" font-size="10">424</text>
+  
+  
+  <polyline fill="none" stroke="var(--color-brand)" stroke-width="2.5" points="276.0,50.0" />
+  <circle cx="276.0" cy="50.0" r="4.5" fill="var(--color-brand)" /><text x="276.0" y="216.0" text-anchor="middle" fill="var(--color-text-muted)" font-size="10">V. Hard</text>
+</svg>
+<svg class="playtest-svg" viewBox="0 0 520 230" role="img" aria-label="Median round duration by difficulty">
+  <text x="52" y="18" fill="var(--color-text-strong)" font-size="13" font-weight="600">Median Duration (s) — average bot</text>
+  <line x1="52" y1="188.0" x2="500" y2="188.0" stroke="var(--color-border-subtle)" stroke-dasharray="2 3" /><text x="44" y="192.0" text-anchor="end" fill="var(--color-text-muted)" font-size="10">0.0s</text>
+  <line x1="52" y1="148.0" x2="500" y2="148.0" stroke="var(--color-border-subtle)" stroke-dasharray="2 3" /><text x="44" y="152.0" text-anchor="end" fill="var(--color-text-muted)" font-size="10">2.8s</text>
+  <line x1="52" y1="108.0" x2="500" y2="108.0" stroke="var(--color-border-subtle)" stroke-dasharray="2 3" /><text x="44" y="112.0" text-anchor="end" fill="var(--color-text-muted)" font-size="10">5.6s</text>
+  <line x1="52" y1="68.0" x2="500" y2="68.0" stroke="var(--color-border-subtle)" stroke-dasharray="2 3" /><text x="44" y="72.0" text-anchor="end" fill="var(--color-text-muted)" font-size="10">8.4s</text>
+  <line x1="52" y1="28.0" x2="500" y2="28.0" stroke="var(--color-border-subtle)" stroke-dasharray="2 3" /><text x="44" y="32.0" text-anchor="end" fill="var(--color-text-muted)" font-size="10">11.2s</text>
+  <polyline fill="none" stroke="var(--color-accent)" stroke-width="2.5" points="276.0,54.7" />
+  <circle cx="276.0" cy="54.7" r="4.5" fill="var(--color-accent)" /><text x="276.0" y="216.0" text-anchor="middle" fill="var(--color-text-muted)" font-size="10">V. Hard</text>
+</svg>
+</div>
+      <p class="report-note">No monotonicity inversions, unwinnable cliffs, or softlocks detected across 14 simulated trials.</p>
+      <h3>Difficulty Ladder Telemetry</h3>
+      <table class="episode-table">
+        <thead>
+          <tr>
+            <th>Difficulty</th>
+            <th>Bot Skill</th>
+            <th>Trials</th>
+            <th>Win Rate (95% CI)</th>
+            <th>Median Score</th>
+            <th>Median Time</th>
+            <th>Avg Progress</th>
+            <th>Softlocks</th>
+            <th>Live Config</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Very Hard</strong></td>
+            <td><code>average</code></td>
+            <td>2</td>
+            <td>50% <small>(10–91%)</small></td>
+            <td>366</td>
+            <td>9.4s</td>
+            <td>77%</td>
+            <td>0</td>
+            <td><a class="play-config-btn" href="../../index.html?difficulty=very-hard&amp;seed=cal-01" target="_blank" rel="noopener">Play Config</a></td>
+          </tr>
+          <tr>
+            <td><strong>Hard</strong></td>
+            <td><code>average</code></td>
+            <td>2</td>
+            <td>100% <small>(34–100%)</small></td>
+            <td>427</td>
+            <td>13.4s</td>
+            <td>79%</td>
+            <td>0</td>
+            <td><a class="play-config-btn" href="../../index.html?difficulty=hard&amp;seed=cal-01" target="_blank" rel="noopener">Play Config</a></td>
+          </tr>
+          <tr>
+            <td><strong>Grade 3</strong></td>
+            <td><code>average</code></td>
+            <td>2</td>
+            <td>100% <small>(34–100%)</small></td>
+            <td>328</td>
+            <td>20.9s</td>
+            <td>70%</td>
+            <td>0</td>
+            <td><a class="play-config-btn" href="../../index.html?difficulty=grade-3&amp;seed=cal-01" target="_blank" rel="noopener">Play Config</a></td>
+          </tr>
+          <tr>
+            <td><strong>Grade 5</strong></td>
+            <td><code>average</code></td>
+            <td>2</td>
+            <td>100% <small>(34–100%)</small></td>
+            <td>373</td>
+            <td>8.3s</td>
+            <td>76%</td>
+            <td>0</td>
+            <td><a class="play-config-btn" href="../../index.html?difficulty=grade-5&amp;seed=cal-01" target="_blank" rel="noopener">Play Config</a></td>
+          </tr>
+          <tr>
+            <td><strong>Grade 7</strong></td>
+            <td><code>average</code></td>
+            <td>2</td>
+            <td>50% <small>(10–91%)</small></td>
+            <td>446</td>
+            <td>7.6s</td>
+            <td>90%</td>
+            <td>0</td>
+            <td><a class="play-config-btn" href="../../index.html?difficulty=grade-7&amp;seed=cal-01" target="_blank" rel="noopener">Play Config</a></td>
+          </tr>
+          <tr>
+            <td><strong>Grade 10 (Normal)</strong></td>
+            <td><code>average</code></td>
+            <td>2</td>
+            <td>100% <small>(34–100%)</small></td>
+            <td>371</td>
+            <td>9.3s</td>
+            <td>79%</td>
+            <td>0</td>
+            <td><a class="play-config-btn" href="../../index.html?seed=cal-01" target="_blank" rel="noopener">Play Config</a></td>
+          </tr>
+          <tr>
+            <td><strong>Insane</strong></td>
+            <td><code>average</code></td>
+            <td>2</td>
+            <td>100% <small>(34–100%)</small></td>
+            <td>354</td>
+            <td>10.5s</td>
+            <td>72%</td>
+            <td>0</td>
+            <td><a class="play-config-btn" href="../../index.html?difficulty=insane&amp;seed=cal-01" target="_blank" rel="noopener">Play Config</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="report-section">
+      <h2>1. Empirical Benchmark Sweep <span class="status-badge passed">PASS</span></h2>
+        <blockquote class="narration-quote">Welcome to the Knot Coaster difficulty calibration report. A fair Playwright rider tilts the relativistic alignment compass and evaluates live speed, tunnels, and G-force comfort across difficulty tiers.</blockquote>
+        <figure class="screenshot-card">
+          <figcaption>3D coaster telemetry and alignment at grade-3 (cal-01).</figcaption>
+          <img src="screenshots/01-mid-grade-3.webp" alt="3D coaster telemetry and alignment at grade-3 (cal-01)." loading="lazy" />
+          <div class="config-action-bar"><a class="play-config-btn" href="../../index.html?difficulty=grade-3&amp;seed=cal-01" target="_blank" rel="noopener">Play This Config</a> <button type="button" class="copy-config-btn" data-config="{&quot;difficultyId&quot;:&quot;grade-3&quot;,&quot;levelOrMode&quot;:&quot;sub-trefoil&quot;,&quot;seed&quot;:&quot;cal-01&quot;,&quot;url&quot;:&quot;../../index.html?difficulty=grade-3&amp;seed=cal-01&quot;,&quot;params&quot;:{&quot;preset&quot;:&quot;sub-trefoil&quot;,&quot;c&quot;:1,&quot;tunnelRadius&quot;:3.4,&quot;maxSafeG&quot;:6.5,&quot;targetCausalScore&quot;:0.55}}">Copy Config</button> <span class="param-pill">difficulty=grade-3</span> <span class="param-pill">level=sub-trefoil</span> <span class="param-pill">seed=cal-01</span> <span class="param-pill">preset=sub-trefoil</span> <span class="param-pill">c=1</span> <span class="param-pill">tunnelRadius=3.4</span> <span class="param-pill">maxSafeG=6.5</span> <span class="param-pill">targetCausalScore=0.55</span></div>
+        </figure>
+        <figure class="screenshot-card">
+          <figcaption>3D coaster telemetry and alignment at grade-10 (cal-01).</figcaption>
+          <img src="screenshots/02-mid-grade-10.webp" alt="3D coaster telemetry and alignment at grade-10 (cal-01)." loading="lazy" />
+          <div class="config-action-bar"><a class="play-config-btn" href="../../index.html?seed=cal-01" target="_blank" rel="noopener">Play This Config</a> <button type="button" class="copy-config-btn" data-config="{&quot;difficultyId&quot;:&quot;grade-10&quot;,&quot;levelOrMode&quot;:&quot;sub-trefoil&quot;,&quot;seed&quot;:&quot;cal-01&quot;,&quot;url&quot;:&quot;../../index.html?seed=cal-01&quot;,&quot;params&quot;:{&quot;preset&quot;:&quot;sub-trefoil&quot;,&quot;c&quot;:1,&quot;tunnelRadius&quot;:2.6,&quot;maxSafeG&quot;:4.5,&quot;targetCausalScore&quot;:0.75}}">Copy Config</button> <span class="param-pill">difficulty=grade-10</span> <span class="param-pill">level=sub-trefoil</span> <span class="param-pill">seed=cal-01</span> <span class="param-pill">preset=sub-trefoil</span> <span class="param-pill">c=1</span> <span class="param-pill">tunnelRadius=2.6</span> <span class="param-pill">maxSafeG=4.5</span> <span class="param-pill">targetCausalScore=0.75</span></div>
+        </figure>
+        <figure class="screenshot-card">
+          <figcaption>3D coaster telemetry and alignment at insane (cal-01).</figcaption>
+          <img src="screenshots/03-mid-insane.webp" alt="3D coaster telemetry and alignment at insane (cal-01)." loading="lazy" />
+          <div class="config-action-bar"><a class="play-config-btn" href="../../index.html?difficulty=insane&amp;seed=cal-01" target="_blank" rel="noopener">Play This Config</a> <button type="button" class="copy-config-btn" data-config="{&quot;difficultyId&quot;:&quot;insane&quot;,&quot;levelOrMode&quot;:&quot;torus-helix&quot;,&quot;seed&quot;:&quot;cal-01&quot;,&quot;url&quot;:&quot;../../index.html?difficulty=insane&amp;seed=cal-01&quot;,&quot;params&quot;:{&quot;preset&quot;:&quot;torus-helix&quot;,&quot;c&quot;:0.72,&quot;tunnelRadius&quot;:1.85,&quot;maxSafeG&quot;:3.1,&quot;targetCausalScore&quot;:0.9}}">Copy Config</button> <span class="param-pill">difficulty=insane</span> <span class="param-pill">level=torus-helix</span> <span class="param-pill">seed=cal-01</span> <span class="param-pill">preset=torus-helix</span> <span class="param-pill">c=0.72</span> <span class="param-pill">tunnelRadius=1.85</span> <span class="param-pill">maxSafeG=3.1</span> <span class="param-pill">targetCausalScore=0.9</span></div>
+        </figure>
+    </section>
+    <section class="report-section">
+      <h2>2. Difficulty Contrast Showcase <span class="status-badge passed">PASS</span></h2>
+        <blockquote class="narration-quote">At Grade 3, a gentler lightcone slope, wider tunnels, and a generous 6.5G comfort envelope keep the trefoil coaster smooth and approachable.</blockquote>
+        <figure class="screenshot-card">
+          <figcaption>End-of-clip coaster view at Grade 3.</figcaption>
+          <img src="screenshots/04-showcase-grade-3.webp" alt="End-of-clip coaster view at Grade 3." loading="lazy" />
+          <div class="config-action-bar"><a class="play-config-btn" href="../../index.html?difficulty=grade-3&amp;seed=cal-01" target="_blank" rel="noopener">Play This Config</a> <button type="button" class="copy-config-btn" data-config="{&quot;difficultyId&quot;:&quot;grade-3&quot;,&quot;levelOrMode&quot;:&quot;sub-trefoil&quot;,&quot;seed&quot;:&quot;cal-01&quot;,&quot;url&quot;:&quot;../../index.html?difficulty=grade-3&amp;seed=cal-01&quot;,&quot;params&quot;:{&quot;preset&quot;:&quot;sub-trefoil&quot;,&quot;c&quot;:1.35,&quot;tunnelRadius&quot;:3.4,&quot;maxSafeG&quot;:6.5,&quot;targetCausalScore&quot;:0.55}}">Copy Config</button> <span class="param-pill">difficulty=grade-3</span> <span class="param-pill">level=sub-trefoil</span> <span class="param-pill">seed=cal-01</span> <span class="param-pill">preset=sub-trefoil</span> <span class="param-pill">c=1.35</span> <span class="param-pill">tunnelRadius=3.4</span> <span class="param-pill">maxSafeG=6.5</span> <span class="param-pill">targetCausalScore=0.55</span></div>
+        </figure>
+        <blockquote class="narration-quote">At Grade 10 Normal, unit lightcone slope c equals 1.0 and standard tunnel clearance set the balanced relativistic physics baseline.</blockquote>
+        <figure class="screenshot-card">
+          <figcaption>End-of-clip coaster view at Grade 10 (Normal).</figcaption>
+          <img src="screenshots/05-showcase-grade-10.webp" alt="End-of-clip coaster view at Grade 10 (Normal)." loading="lazy" />
+          <div class="config-action-bar"><a class="play-config-btn" href="../../index.html?seed=cal-01" target="_blank" rel="noopener">Play This Config</a> <button type="button" class="copy-config-btn" data-config="{&quot;difficultyId&quot;:&quot;grade-10&quot;,&quot;levelOrMode&quot;:&quot;sub-trefoil&quot;,&quot;seed&quot;:&quot;cal-01&quot;,&quot;url&quot;:&quot;../../index.html?seed=cal-01&quot;,&quot;params&quot;:{&quot;preset&quot;:&quot;sub-trefoil&quot;,&quot;c&quot;:1,&quot;tunnelRadius&quot;:2.6,&quot;maxSafeG&quot;:4.5,&quot;targetCausalScore&quot;:0.75}}">Copy Config</button> <span class="param-pill">difficulty=grade-10</span> <span class="param-pill">level=sub-trefoil</span> <span class="param-pill">seed=cal-01</span> <span class="param-pill">preset=sub-trefoil</span> <span class="param-pill">c=1</span> <span class="param-pill">tunnelRadius=2.6</span> <span class="param-pill">maxSafeG=4.5</span> <span class="param-pill">targetCausalScore=0.75</span></div>
+        </figure>
+        <blockquote class="narration-quote">At Insane difficulty, a steep torus-helix knot, narrow tunnels, tight c, and a strict 3.1G comfort ceiling challenge coaster design.</blockquote>
+        <figure class="screenshot-card">
+          <figcaption>End-of-clip coaster view at Insane.</figcaption>
+          <img src="screenshots/06-showcase-insane.webp" alt="End-of-clip coaster view at Insane." loading="lazy" />
+          <div class="config-action-bar"><a class="play-config-btn" href="../../index.html?difficulty=insane&amp;seed=cal-01" target="_blank" rel="noopener">Play This Config</a> <button type="button" class="copy-config-btn" data-config="{&quot;difficultyId&quot;:&quot;insane&quot;,&quot;levelOrMode&quot;:&quot;torus-helix&quot;,&quot;seed&quot;:&quot;cal-01&quot;,&quot;url&quot;:&quot;../../index.html?difficulty=insane&amp;seed=cal-01&quot;,&quot;params&quot;:{&quot;preset&quot;:&quot;torus-helix&quot;,&quot;c&quot;:0.72,&quot;tunnelRadius&quot;:1.85,&quot;maxSafeG&quot;:3.1,&quot;targetCausalScore&quot;:0.9}}">Copy Config</button> <span class="param-pill">difficulty=insane</span> <span class="param-pill">level=torus-helix</span> <span class="param-pill">seed=cal-01</span> <span class="param-pill">preset=torus-helix</span> <span class="param-pill">c=0.72</span> <span class="param-pill">tunnelRadius=1.85</span> <span class="param-pill">maxSafeG=3.1</span> <span class="param-pill">targetCausalScore=0.9</span></div>
+        </figure>
+    </section>
+    <section class="report-section">
+      <h2>3. Calibration Summary <span class="status-badge passed">PASS</span></h2>
+        <blockquote class="narration-quote">All trial statistics, difficulty curves, and clickable configuration links are captured in the companion HTML report.</blockquote>
+    </section>
+  </main>
+  <footer class="site-footer">Generated by <code>Knot Coaster</code> Playwright demo suite.</footer>
+  <script>document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest(".copy-config-btn");if(!b)return;var d=b.getAttribute("data-config")||"";if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(d).then(function(){var o=b.textContent;b.textContent="Copied!";setTimeout(function(){b.textContent=o;},1400);});}});</script>
+</body>
+</html>

@@ -20,6 +20,8 @@ import { THEMES, applyThemeTokens } from './js/themes.js';
 import { createThemeSync } from './js/theme-sync.js';
 import { createAudioSync } from './js/audio-sync.js';
 import { createUrlSettings, parsers } from './js/url-settings.js';
+import { createDifficultySync, DEFAULT_DIFFICULTY, normalizeDifficulty } from './src/difficultySync.js';
+import { getDifficultyConfig } from './src/difficultyConfig.js';
 
 /**
  * Knot Topology Lab
@@ -108,6 +110,9 @@ const state = {
   coasterAudio: null,
   audioSync: null,
   themeSync: null,
+  difficultySync: null,
+  difficultyId: DEFAULT_DIFFICULTY,
+  difficultyConfig: getDifficultyConfig(DEFAULT_DIFFICULTY),
   urlSettings: null,
   groundUI: null,
   compassLandscape: null,
@@ -3110,14 +3115,61 @@ function setupSiteSync() {
         default: '',
         parse: (raw) => raw,
       },
+      difficulty: {
+        default: DEFAULT_DIFFICULTY,
+        parse: (raw) => normalizeDifficulty(raw),
+        serialize: (v) => (v === DEFAULT_DIFFICULTY ? null : v),
+      },
     },
   });
 
   const urlCfg = state.urlSettings.read();
-  state.coaster.preset = urlCfg.preset;
+  const rawQuery = new URLSearchParams(window.location.search);
+
+  // 1b. Site-Wide 11-Level Difficulty Sync
+  const diffSelect = document.getElementById('difficulty-select');
+  state.difficultySync = createDifficultySync({
+    onApply: (info, { source }) => {
+      const cfg = getDifficultyConfig(info.id);
+      state.difficultyId = info.id;
+      state.difficultyConfig = cfg;
+      if (diffSelect && diffSelect.value !== info.id) {
+        diffSelect.value = info.id;
+      }
+      if (!rawQuery.has('c')) {
+        state.params.c = cfg.c;
+        if (els.cInput) els.cInput.value = String(cfg.c);
+        if (els.valC) els.valC.textContent = cfg.c.toFixed(2);
+      }
+      state.ground.tunnelRadius = cfg.tunnelRadius;
+      if (!rawQuery.has('preset')) {
+        state.coaster.preset = cfg.preset;
+      }
+      if (source !== 'boot' && state.coasterViewer) {
+        if (source === 'game' || source === 'bar' || source === 'storage') {
+          applyCoasterPreset(cfg.preset, { animateAlign: false });
+          state.params.c = cfg.c;
+          if (els.cInput) els.cInput.value = String(cfg.c);
+          if (els.valC) els.valC.textContent = cfg.c.toFixed(2);
+          state.ground.tunnelRadius = cfg.tunnelRadius;
+        }
+        notifyCoasterGeometryChanged();
+      }
+    },
+  });
+  if (diffSelect) {
+    state.difficultySync.populateSelect(diffSelect);
+    diffSelect.addEventListener('change', () => {
+      state.difficultySync.set(diffSelect.value);
+    });
+  }
+
+  if (rawQuery.has('preset')) state.coaster.preset = urlCfg.preset;
+  else state.coaster.preset = state.difficultyConfig.preset || urlCfg.preset;
   state.params.knotType = urlCfg.knot;
   state.coaster.alignMethod = urlCfg.align;
-  state.params.c = urlCfg.c;
+  if (rawQuery.has('c')) state.params.c = urlCfg.c;
+  else state.params.c = state.difficultyConfig.c;
   state.coaster.cameraMode = urlCfg.cam;
   state.coaster.colorMode = urlCfg.color;
   state.coaster.bankingMode = urlCfg.bank;
@@ -3216,6 +3268,80 @@ async function init() {
     notifyCoasterGeometryChanged();
     setupXR();
     animate();
+
+    // Standardized read-only playtest observation adapter (visible state only; no cheating)
+    window.__cognotikPlaytest = Object.freeze({
+      version: 1,
+      gameId: 'spacelike-knots',
+      getConfig() {
+        const diffId = state.difficultyId || DEFAULT_DIFFICULTY;
+        const cfg = state.difficultyConfig || getDifficultyConfig(diffId);
+        const params = new URLSearchParams();
+        if (diffId && diffId !== DEFAULT_DIFFICULTY) params.set('difficulty', diffId);
+        const seed = new URLSearchParams(window.location.search).get('seed');
+        if (seed) params.set('seed', seed);
+        const qs = params.toString();
+        return {
+          difficultyId: diffId,
+          levelOrMode: state.coaster.preset || 'sub-trefoil',
+          seed: seed || undefined,
+          params: {
+            preset: cfg.preset,
+            c: state.params.c,
+            tunnelRadius: state.ground.tunnelRadius,
+            maxSafeG: cfg.maxSafeG,
+            targetCausalScore: cfg.targetCausalScore,
+          },
+          shareUrl: qs ? `../../index.html?${qs}` : '../../index.html',
+        };
+      },
+      getPhase() {
+        return 'playing';
+      },
+      getMetrics() {
+        const speedTxt = document.getElementById('metric-coaster-speed')?.textContent || '0';
+        const gTxt = document.getElementById('metric-coaster-g')?.textContent || '1';
+        const tunnelsTxt = document.getElementById('metric-coaster-tunnels')?.textContent || '0';
+        const speedKmh = Number.parseFloat(speedTxt) || 0;
+        const gForce = Math.abs(Number.parseFloat(gTxt) || 1);
+        const tunnels = Number.parseInt(tunnelsTxt, 10) || 0;
+        const cfg = state.difficultyConfig || getDifficultyConfig(state.difficultyId);
+        const gSafe = gForce <= cfg.maxSafeG ? 1 : Math.max(0, 1 - (gForce - cfg.maxSafeG) / 4);
+        const speedNorm = Math.min(1, speedKmh / 120);
+        const score = Math.round(speedKmh * 2 + tunnels * 40 + gSafe * 150);
+        return {
+          score: Math.max(0, score),
+          elapsedMs: Math.round(performance.now()),
+          lives: gForce <= cfg.maxSafeG ? 1 : 0,
+          moves: state.step || 0,
+          progress: Math.max(0, Math.min(1, speedNorm * 0.5 + gSafe * 0.5)),
+          mistakes: gForce > cfg.maxSafeG ? 1 : 0,
+          custom: {
+            speedKmh: Math.round(speedKmh * 10) / 10,
+            gForce: Math.round(gForce * 100) / 100,
+            maxSafeG: cfg.maxSafeG,
+            tunnels,
+            c: state.params.c,
+            writhe: Math.round((state.metrics.writhe || 0) * 100) / 100,
+          },
+        };
+      },
+      getVisibleState() {
+        const compass = document.getElementById('alignment-compass-canvas');
+        const cRect = compass
+          ? compass.getBoundingClientRect()
+          : { x: 0, y: 0, width: 0, height: 0 };
+        return {
+          compassRect: { x: cRect.x, y: cRect.y, width: cRect.width, height: cRect.height },
+          preset: state.coaster.preset,
+          knotType: state.params.knotType,
+          c: state.params.c,
+          tunnelRadius: state.ground.tunnelRadius,
+          groundNormal: [...state.ground.normal],
+          isTraining: state.isTraining,
+        };
+      },
+    });
   } catch (err) {
     console.error(err);
     els.loading.innerHTML = `<div style="color:var(--danger)">Error: ${err.message}</div>`;
